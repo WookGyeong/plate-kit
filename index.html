@@ -264,6 +264,14 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sa
 @media(max-width:899px){.stagewrap.introon{min-height:100svh;display:block;padding:0}.stagewrap.introon .phone{display:none}#intro{position:relative}.ibody{grid-template-columns:minmax(0,1fr)}.hero{padding:0 0 24px}.hero .mini{display:none}.stage2{flex-direction:column}.mini{transform:scale(.9)}.arrow svg{transform:rotate(90deg)}.iwrap{padding:20px 16px}}
 
 @media(max-width:899px){.app{grid-template-columns:minmax(0,1fr);height:auto}.rail{order:2;border-right:0;border-top:1px solid var(--line);padding:24px max(16px,env(safe-area-inset-left,0px)) 32px}.stagewrap{order:1;padding:20px 0}}
+/* real phones: no mockup. The app fills the viewport; header content follows the top, CTAs and tab bar follow the bottom, the middle scrolls */
+body.mob{position:fixed;inset:0;overflow:hidden;background:#fff;overscroll-behavior:none}
+body.mob .app,body.mob .stagewrap{display:block;height:100%;padding:0;background:transparent}
+body.mob .phone{position:fixed;left:0;top:0;width:390px;border-radius:0;box-shadow:none;transform:none!important;margin:0!important}
+body.mob .play{top:calc(22px + var(--mst,0px))}
+.mscroll{position:absolute;left:0;top:0;width:390px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.mscroll::-webkit-scrollbar,.hscroll::-webkit-scrollbar{display:none}
+.mscroll.fade{-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
 /* app view (default): only the app, as people meet it. ?presenter brings back the screen map */
 body.appmode{overflow:hidden;overscroll-behavior:none}
 body.appmode .rail{display:none}
@@ -501,6 +509,7 @@ function go(k,o={}){
   cur=k;
   (SETUP[k]||(()=>{}))(sc);
   if(sc._ob){const fd=sc._ob.base+sc._ob.idx*sc._ob.step+80;[...sc.children].forEach(d=>{if(d.classList.contains('btnl'))d.style.transitionDelay=fd+'ms';});}
+  sc.dataset.k=k;if(MOB){madapt(sc,k);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=TREE[k].f||'#ffffff';}
   const enterAt=old?110:0;setTimeout(()=>{sc.classList.remove('pre');requestAnimationFrame(()=>sc.classList.add('in'));},enterAt);
   document.querySelectorAll('#map button').forEach(b=>b.classList.toggle('cur',b.dataset.k===k));
   renderState();
@@ -516,8 +525,8 @@ function btn(sc,i,fn,list){const b=(list||bottomBtns(sc))[i];if(!b)return null;b
 function setBtn(b,txt,dis){if(!b)return;const s=lbl(b);if(txt&&s&&s.textContent!==txt){s.textContent=txt;if(s.animate)s.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});}b.classList.toggle('dis',!!dis);}
 function working(ms,done){const b=lastBtn,k0=cur,s0=sheetOpen;if(b)b.classList.add('loading');setTimeout(()=>{if(b)b.classList.remove('loading');if(cur===k0&&sheetOpen===s0)done();},ms);} // leaving the screen while it loads cancels the step
 function toast(t){let n=phone.querySelector('.toast');if(!n){n=document.createElement('div');n.className='toast';phone.appendChild(n);}n.textContent=t;
-  const sc=phone.querySelector('.scr:not(.out)');let y=844-34-8;if(sc)[...sc.children].forEach(d=>{const t2=parseFloat(d.style.top);if((d.classList.contains('btnl')||d.classList.contains('hs'))&&t2>=680)y=Math.min(y,t2);});
-  if(sheetOpen)y=378; // over the dim, above the sheet, never over its rowsn.style.top=(y-12-46)+'px';n.style.setProperty('--from','12px');
+  const sc=phone.querySelector('.scr:not(.out)');let y=844-34-8;if(sc)[...sc.children].forEach(d=>{const t2=parseFloat(d.style.top);if(d.dataset.m==='b'||((d.classList.contains('btnl')||d.classList.contains('hs'))&&t2>=680))y=Math.min(y,t2);});if(MOB&&y===844-34-8)y=MH-Math.max(MSB/MZ,12)-6;
+  if(sheetOpen)y=MOB?378+mShift():378; // over the dim, above the sheet, never over its rowsn.style.top=(y-12-46)+'px';n.style.setProperty('--from','12px');
   n.classList.remove('on');void n.offsetWidth;n.classList.add('on');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),1600);}
 // ---------- bottom sheet (stays on top of the current screen) ----------
 function openSheet(){
@@ -525,7 +534,7 @@ function openSheet(){
   const ov=document.createElement('div');ov.className='dim-ov';phone.appendChild(ov);
   const wrap2=document.createElement('div');wrap2.className='sheetwrap';phone.appendChild(wrap2);
   const grp=TREE.sheet.k.find(n=>n.t==='b');const g=JSON.parse(JSON.stringify(grp));
-  g.x=20;g.w=350;g.y=378;(g.k||[]).forEach(c=>{c.w=350;c.x=0;});
+  g.x=20;g.w=350;g.y=MOB?378+mShift():378;if(MOB)wrap2.style.height=MH+'px';(g.k||[]).forEach(c=>{c.w=350;c.x=0;});
   const d=el(g,'sheet');wrap2.appendChild(d);
   const card=d.children[0];const rows=[q(d,'Plate Kit 런칭 키비주얼'),q(d,'앱 온보딩 일러스트')];
   rows.forEach(r=>{r.style.width='314px';r.style.left='18px';r.style.borderRadius='12px';});
@@ -889,7 +898,29 @@ addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='Backspace'||e.ke
 let sx=null,sy=0;phone.addEventListener('touchstart',e=>{const t=e.touches[0];const r=phone.getBoundingClientRect();sx=(t.clientX-r.left)/r.width<0.07?t.clientX:null;sy=t.clientY;},{passive:true});
 phone.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0];if(t.clientX-sx>60&&Math.abs(t.clientY-sy)<80)back();sx=null;});
 const PRES=new URLSearchParams(location.search).has('presenter');if(!PRES)document.body.classList.add('appmode');
-function fit(){if(!PRES){const w=innerWidth,h=innerHeight,mob=w<=600;const s=mob?Math.min(w/390,h/844):Math.min(1,(w-48)/410,(h-48)/864);phone.style.transform=`scale(${s})`;phone.style.margin=`${-(844*(1-s))/2}px ${-(390*(1-s))/2}px`;return;}
+const MOB=!PRES&&innerWidth<=600;if(MOB)document.body.classList.add('mob');
+let MZ=1,MH=844,MST=0,MSB=0;
+function safeInsets(){const p=document.createElement('div');p.style.cssText='position:fixed;left:0;top:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none';document.body.appendChild(p);const cs=getComputedStyle(p);const r=[parseFloat(cs.paddingTop)||0,parseFloat(cs.paddingBottom)||0];p.remove();return r;}
+const mShift=()=>MH-844+34-Math.max(MSB/MZ,12); // bottom-anchored items: CTA keeps 6px above the safe area (12px minimum)
+function madapt(sc,k){
+  if(!MOB||!sc)return;const cut=44,st=MST/MZ,bs=mShift();
+  if(!sc._m){sc._m=1;const kids=[...sc.children];
+    kids.forEach(d=>{if(isNaN(parseFloat(d.style.top))){const cs=getComputedStyle(d);if(cs.position==='absolute'&&!isNaN(parseFloat(cs.top))){d.style.top=cs.top;if(!d.style.height)d.style.height=cs.height;}}const t=parseFloat(d.style.top),h=parseFloat(d.style.height)||0;if(isNaN(t))return;d.dataset.oy=t;
+      if((d.tagName==='IMG'&&t<1&&h<=62)||(t>=826&&h<=6)){d.style.display='none';d.dataset.m='x';return;} // mock status bar + home indicator
+      d.dataset.m=(d.classList.contains('btnl')||(t>=680&&(d.classList.contains('hs')||d.tagName==='IMG')))?'b':(/^ob/.test(k)&&t<125?'t':'c');}); // onboarding header (label, pause, progress) stays put while the story scrolls
+    if(k!=='splash'&&!sc.querySelector('.hscroll')){const box=document.createElement('div');box.className='mscroll';sc.insertBefore(box,sc.firstChild);
+      kids.forEach(d=>{if(d.dataset.m==='c')box.appendChild(d);});const pad=document.createElement('div');pad.className='e mpad';pad.style.cssText='left:0;top:0;width:1px;height:1px';box.appendChild(pad);sc._box=box;}}
+  const nav=[...sc.children].some(d=>d.dataset.m==='b'&&d.tagName==='IMG');let bt=MH;const bx=/^ob/.test(k)?125-cut+st:0;
+  sc.querySelectorAll('[data-m="t"]').forEach(d=>{d.style.top=(+d.dataset.oy-cut+st)+'px';});
+  sc.querySelectorAll('[data-m="b"]').forEach(d=>{const t=+d.dataset.oy+bs;d.style.top=t+'px';bt=Math.min(bt,t);});
+  const cont=sc._box?[...sc._box.children]:[...sc.children].filter(d=>d.dataset.m==='c');let maxB=0;
+  cont.forEach(d=>{if(d.classList.contains('mpad')||d.dataset.oy===undefined)return;const oy=+d.dataset.oy;const t=k==='splash'?oy+(MH-844)/2:oy-cut+st-bx;d.style.top=t+'px';if(!d.classList.contains('hs'))maxB=Math.max(maxB,t+(parseFloat(d.style.height)||0));});
+  if(sc._box){const b=sc._box;b.style.top=bx+'px';b.style.height=(nav?MH-bx:Math.max(0,bt-10-bx))+'px';sc._box.querySelector('.mpad').style.top=(maxB+(nav?MH-bt+16:16))+'px';b.classList.toggle('fade',!nav&&maxB>bt-10-bx);}
+  const hs=sc.querySelector('.hscroll');if(hs){const top=parseFloat(hs.style.top)||(+hs.dataset.oy-cut+st);hs.style.height=Math.max(0,bt-6-top)+'px';}
+}
+function fit(){if(MOB){MZ=Math.min(1.2,Math.max(.8,innerWidth/390));[MST,MSB]=safeInsets();MH=innerHeight/MZ;phone.style.zoom=MZ;phone.style.height=MH+'px';phone.style.left=Math.max(0,(innerWidth/MZ-390)/2)+'px';phone.style.setProperty('--mst',(MST/MZ)+'px');
+    phone.querySelectorAll('.scr').forEach(sc=>madapt(sc,sc.dataset.k));const sw=phone.querySelector('.sheetwrap');if(sw)sw.style.height=MH+'px';return;}
+  if(!PRES){const w=innerWidth,h=innerHeight,mob=w<=600;const s=mob?Math.min(w/390,h/844):Math.min(1,(w-48)/410,(h-48)/864);phone.style.transform=`scale(${s})`;phone.style.margin=`${-(844*(1-s))/2}px ${-(390*(1-s))/2}px`;return;}
   const narrow=innerWidth<900;const aw=narrow?innerWidth-32:wrap.clientWidth-48;const ah=narrow?innerHeight*0.9:wrap.clientHeight-48;const s=Math.min(1,aw/410,ah/864);phone.style.transform=`scale(${s})`;phone.style.margin=narrow?`${-(844*(1-s))/2}px ${-(390*(1-s))/2}px`:'0';}
 const ro=new ResizeObserver(fit);ro.observe(wrap);addEventListener('resize',fit);fit();
 
