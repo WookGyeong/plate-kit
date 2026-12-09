@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="PLATE KIT"><meta name="theme-color" content="#ffffff"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="PLATE KIT"><meta name="theme-color" content="#ffffff"><script>(function(){var h=location.hash.slice(1);if((!h||h==='splash')&&!/presenter/.test(location.search)&&innerWidth<=600){document.documentElement.style.background='#ff4242';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#ff4242';}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>PLATE KIT 모바일 프로토타입</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -509,7 +509,7 @@ function go(k,o={}){
   cur=k;
   (SETUP[k]||(()=>{}))(sc);
   if(sc._ob){const fd=sc._ob.base+sc._ob.idx*sc._ob.step+80;[...sc.children].forEach(d=>{if(d.classList.contains('btnl'))d.style.transitionDelay=fd+'ms';});}
-  sc.dataset.k=k;if(MOB){madapt(sc,k);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=TREE[k].f||'#ffffff';}
+  sc.dataset.k=k;if(MOB){madapt(sc,k);setChrome(TREE[k].f||'#ffffff');}
   const enterAt=old?110:0;setTimeout(()=>{sc.classList.remove('pre');requestAnimationFrame(()=>sc.classList.add('in'));},enterAt);
   document.querySelectorAll('#map button').forEach(b=>b.classList.toggle('cur',b.dataset.k===k));
   renderState();
@@ -902,6 +902,11 @@ const MOB=!PRES&&innerWidth<=600;if(MOB)document.body.classList.add('mob');
 let MZ=1,MH=844,MST=0,MSB=0;
 function safeInsets(){const p=document.createElement('div');p.style.cssText='position:fixed;left:0;top:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none';document.body.appendChild(p);const cs=getComputedStyle(p);const r=[parseFloat(cs.paddingTop)||0,parseFloat(cs.paddingBottom)||0];p.remove();return r;}
 const mShift=()=>MH-844+34-Math.max(MSB/MZ,12); // bottom-anchored items: CTA keeps 6px above the safe area (12px minimum)
+// Safari paints its status bar, address bar and safe areas from theme-color and the page background,
+// so all of them follow the screen on show: brand red on the splash, white everywhere else
+function setChrome(c){c=(c||'#ffffff').toLowerCase();if(setChrome.c===c)return;setChrome.c=c;
+  document.documentElement.style.background=c;document.body.style.background=c;phone.style.background=c;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.remove());const m=document.createElement('meta');m.name='theme-color';m.content=c;document.head.appendChild(m);}
 function madapt(sc,k){
   if(!MOB||!sc)return;const cut=44,st=MST/MZ,bs=mShift();
   if(!sc._m){sc._m=1;const kids=[...sc.children];
@@ -969,9 +974,9 @@ addEventListener('keydown',e=>{if(!wrap.classList.contains('introon'))return;if(
 
 window.__S=S;window.__go=go;window.__intro=openIntro;
 const start=(location.hash||'').slice(1);const first=TREE[start]&&start!=='sheet'&&TITLES[start]?start:'splash';
-phone.style.background=first==='splash'?'#ff4242':'#fff';
+phone.style.background=first==='splash'?'#ff4242':'#fff';if(MOB)setChrome(TREE[first].f||'#ffffff');
 const KEEP=[...new Set([...Object.values(R),...Object.values(WEB)])].map(src=>{const i=new Image();i.src=src;return i;});
-Promise.race([Promise.all(KEEP.map(i=>i.decode?i.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,900))]).then(()=>{go(first);requestAnimationFrame(()=>{phone.style.background='';});});
+Promise.race([Promise.all(KEEP.map(i=>i.decode?i.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,900))]).then(()=>{go(first);if(!MOB)requestAnimationFrame(()=>{phone.style.background='';});});
 }
 </script>
 
