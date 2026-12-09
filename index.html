@@ -92,6 +92,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sa
 .shake{animation:sh .32s}
 @keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @keyframes sp{to{transform:rotate(360deg)}}
+.scr.hold *,.scr.hold *::after{animation-play-state:paused!important}
 .hs{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;border-radius:12px;z-index:3}
 .flash .hs,.showhs .hs,.flash .tap,.showhs .tap{outline:2px solid rgba(255,66,66,.6);outline-offset:-2px}
 .car{overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;cursor:grab;scroll-snap-type:x mandatory}
@@ -154,6 +155,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sa
 .wscan{position:absolute;width:6px;border-radius:3px;background:#ff4242;box-shadow:0 0 22px 8px rgba(255,66,66,.45)}
 
 .hscroll{position:absolute;left:0;top:130px;width:390px;height:614px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.hscroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
 .hscroll::-webkit-scrollbar{display:none}
 .wscard{position:absolute;left:20px;width:350px;height:64px;border-radius:12px;background:#171719;overflow:hidden}
 .wscard .wt{position:absolute;left:8px;top:8px;width:76px;height:48px;border-radius:8px;overflow:hidden;background:#fff}
@@ -329,7 +331,9 @@ const R={"46": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimH
   // titles share one top line on every screen
   TREE.ref.k.forEach(n=>{if(n.t==='r'&&n.r===212)n.y=97;if(n.n==='Frame 2147238806')n.y=431;if(/^Frame 214724021[234]$/.test(n.n))n.y=535;});
   const tg=find('ref','Frame 2147240214');tg.k[0].k[0].segs[0][0]='곡선';
-  [...TREE.ref.k].forEach(n=>{if(n.n&&/^Frame 214724021/.test(n.n)){const c=n.k[0];c.x=(n.w-c.w)/2;}});
+  // element tiles: the names now match the element list on the next screen (the English raster read "Center Deployment")
+  const TN={'Frame 2147240212':'둥근 접시','Frame 2147240213':'가운데 배치','Frame 2147240214':'잔의 곡선'};
+  [...TREE.ref.k].forEach(n=>{if(n.n&&TN[n.n]){const c=n.k[0];c.x=(n.w-c.w)/2;c.y=29;c.k[0].segs[0][2]=700;n.k=[c,{t:'x',n:'Name',x:0,y:61,w:n.w,h:22,al:'C',ar:'H',segs:[[TN[n.n],15,700,'#171719',-0.01,22]]}];}});
   // library: captions belong to the tile above, so rows get a clear 20px break
   TREE.library.k.forEach(n=>{if(/^Item\//.test(n.n)&&n.y===523)n.y=533;});
   // brand standard: balanced card padding, five rows on a 44px rhythm
@@ -355,10 +359,13 @@ const IMG={photo:R[213],photoSm:R[225],cloche:R[202],fork:R[203],stack:R[204],gl
 const REF={name:'와인잔과 접시',file:'와인잔과 접시 사진',img:IMG.photo,els:[{k:'형태',n:'둥근 접시',d:'잔을 받치는 둥근 접시의 실루엣'},{k:'배치',n:'가운데 배치',d:'잔과 접시가 화면 중앙에 정렬된 구성'},{k:'곡선',n:'잔의 곡선',d:'볼에서 손잡이로 이어지는 잔의 곡선'}]};
 const JOBS=[{name:'Plate Kit 런칭 키비주얼',fmt:'Marketing, 1920×1080',purpose:0,thumb:IMG.glassThumb,copy:'신제품 출시 배너에 사용할'},{name:'앱 온보딩 일러스트',fmt:'Product, 1080×1920',purpose:1,thumb:null,copy:'앱 온보딩 화면에 사용할'}];
 const PURPOSE=['Marketing','Product','BX'];
-const CANDS=[{L:'A',d:'오른쪽 배치',art:R[252],bg:'#ff4242',g:IMG.glass,gAfter:IMG.glassBig},{L:'B',d:'세 개 반복',art:R[253],bg:'#eaebec'},{L:'C',d:'클로즈업',art:R[254],bg:'#171719'}];
+const CANDS=[{L:'A',d:'오른쪽 배치',art:R[252],bg:'#ff4242',bgn:'브랜드 레드 단색'},{L:'B',d:'세 개 반복',art:R[253],bg:'#eaebec',bgn:'라이트 그레이 단색'},{L:'C',d:'클로즈업',art:R[254],bg:'#171719',bgn:'블랙 단색'}];
 const EDITS=[{n:'잔',d:'잔 크기 확대',req:'잔을 조금 더 크게 해 주세요.',keep:'와인잔의 실루엣'},{n:'접시',d:'접시 폭 확대',req:'접시를 조금 더 넓게 해 주세요.',keep:'와인잔 아래의 접시'},{n:'배경',d:'여백 확대',req:'배경 여백을 조금 넓혀 주세요.',keep:'브랜드 레드 단색'}];
 const MEDIA=['웹 배너','앱 화면','패키지'];
-const S={els:[],refSent:false,job:-1,purpose:-1,cand:-1,edit:-1,media:[],done:false,date:null};
+const S={els:[],refSent:false,refJob:-1,job:-1,purpose:-1,cand:-1,edit:-1,media:[],done:false,date:null,snap:null,view:null};
+// a finished graphic is kept as a snapshot, so starting another job never rewrites what home, library and detail show
+const restoreSnap=()=>{const d=S.snap;if(!d)return;Object.assign(S,{job:d.job,cand:d.cand,edit:d.edit,purpose:d.purpose,media:[...d.media],date:d.date,view:null});};
+const finish=media=>{S.done=true;S.date=today();S.view=null;S.media=media;S.snap={job:S.job<0?0:S.job,cand:S.cand,edit:S.edit,purpose:S.purpose<0?JOBS[S.job<0?0:S.job].purpose:S.purpose,media:[...media],date:S.date};};
 const today=()=>{const d=new Date();return `${d.getMonth()+1}월 ${d.getDate()}일`;};
 function renderState(){const L=(k,v)=>`<span>${k} <b>${esc(v)}</b></span>`;stateBox.innerHTML=[L('레퍼런스 요소',S.els.length?S.els.map(i=>REF.els[i].n).join(', '):'없음'),L('작업',S.job>=0?JOBS[S.job].name:'없음'),L('사용 목적',S.purpose>=0?PURPOSE[S.purpose]:'없음'),L('후보',S.cand>=0?'후보 '+CANDS[S.cand].L:'없음'),L('수정 요소',S.edit>=0?EDITS[S.edit].n:'없음'),L('내보낼 매체',S.media.length?S.media.map(i=>MEDIA[i]).join(', '):'없음')].join('');}
 // ---------- screen map ----------
@@ -432,19 +439,44 @@ const fitChip=c=>{if(!c)return;const x=c.querySelector('.x');if(!x)return;const 
 const chipStyle=(c,bg,fg,keep)=>{if(!c)return;if(!keep)c.style.transitionDelay='0ms';c.style.background=bg;const s=lbl(c);if(s)s.style.color=fg;};
 function bottomBtns(sc){return [...sc.children].filter(d=>d.classList.contains('btnl')).sort((a,b)=>parseFloat(a.style.top)-parseFloat(b.style.top)||parseFloat(a.style.left)-parseFloat(b.style.left));}
 function dchips(parent,x,y,labels,dark){const d=document.createElement('div');d.className='dchip';d.style.left=x+'px';d.style.top=y+'px';d.innerHTML=labels.map((l,i)=>`<span class="${dark&&dark(i)?'dk':''}">${esc(l)}</span>`).join('');parent.appendChild(d);return d;}
-// graphic of the chosen candidate, before or after the edit, drawn into any card
+// graphic of the chosen candidate, before or after the edit, drawn into any card.
+// Every candidate is built from the same glass-and-plate set, so the three editable parts (잔, 접시, 배경)
+// exist in every candidate, the edit really changes that part, and labels can be placed on the real object.
+const GSET={x:34,y:73,w:246,h:179,foot:220.5,cx:157,plateTop:221,plateBot:252,img:294};
+function gset(parent,left,top,h,ed,white){
+  const k=h/GSET.h,w=GSET.w*k;const d=document.createElement('div');d.style.cssText=`position:absolute;left:${left}px;top:${top}px;width:${w}px;height:${h}px`;
+  const lay=(clip,ox,oy,tf)=>{const i=document.createElement('img');i.className='gimg';i.alt='';i.src=IMG.glass;i.draggable=false;
+    i.style.cssText=`position:absolute;left:${-GSET.x*k}px;top:${-GSET.y*k}px;width:${GSET.img*k}px;height:${GSET.img*k}px;max-width:none;clip-path:${clip};transform-origin:${ox}px ${oy}px;transform:${tf};${white?'filter:invert(1);':''}`;d.appendChild(i);};
+  const gs=ed===0?1.22:1,ps=ed===1?1.2:1;
+  lay(`inset(0 0 ${(GSET.img-GSET.foot)*k}px 0)`,GSET.cx*k,GSET.foot*k,`scale(${gs})`);
+  lay(`inset(${GSET.foot*k}px 0 0 0)`,GSET.cx*k,(GSET.plateTop+GSET.plateBot)/2*k,`scaleX(${ps})`);
+  parent.appendChild(d);
+  const gx=left+(GSET.cx-GSET.x)*k,footY=top+(GSET.foot-GSET.y)*k,gh=(GSET.foot-GSET.y)*k*gs,gw=120*k*gs;
+  const pw=w*ps,py=top+(GSET.plateTop-GSET.y)*k;
+  return {glass:{x:gx-gw/2,y:footY-gh,w:gw,h:gh},plate:{x:gx-pw/2,y:py,w:pw,h:(GSET.plateBot-GSET.plateTop)*k}};
+}
 function graphicInto(box,ci,after,opts={}){
   [...box.querySelectorAll('.e.r,.gwrap')].forEach(n=>n.remove());
-  const c=CANDS[ci<0?0:ci];const W=parseFloat(box.style.width),H=parseFloat(box.style.height);
+  const c=CANDS[ci<0?0:ci];const W=parseFloat(box.style.width),H=parseFloat(box.style.height);const ed=after?(opts.ed!==undefined?opts.ed:S.edit):-1;
   box.style.background=c.bg;
   const wr=document.createElement('div');wr.className='e gwrap';wr.style.cssText=`left:0;top:0;width:${W}px;height:${H}px;overflow:hidden;border-radius:inherit;pointer-events:none`;
-  const im=document.createElement('img');im.className='gimg';im.alt='';
-  const wide=W/H>=1.2&&!opts.glass;
-  if(c.g&&!wide){ // portrait or square: the Figma glass graphic, foot on a shared baseline, never stretched
-    im.src=after&&S.edit===0?c.gAfter:c.g;const s=Math.min(W,H)*(opts.fill||.8);im.style.cssText=`position:absolute;width:${s}px;height:${s}px;left:${(W-s)/2}px;top:${(H-s)/2+(opts.dy||0)}px;object-fit:contain`;}
-  else{ // the candidate key visual as composed in Figma, kept whole
-    im.src=c.art;im.style.cssText=`position:absolute;inset:0;width:100%;height:100%;object-fit:${opts.cover?'cover':'contain'};object-position:${opts.pos||'center'}`;}
-  wr.appendChild(im);box.insertBefore(wr,box.firstChild);return wr;
+  const grp=document.createElement('div');const m=ed===2?.84:1;grp.style.cssText=`position:absolute;inset:0;transform-origin:50% 50%;transform:scale(${m})`;wr.appendChild(grp);
+  const wide=W/H>=1.2,dy=opts.dy||0,R=GSET.w/GSET.h;let sets=[],main;
+  if(c.L==='A'){
+    if(wide){const th=H*.36,tw=th*187/119;const t=document.createElement('div');t.style.cssText=`position:absolute;left:${W*.06}px;top:${(H-th)/2}px;width:${tw}px;height:${th}px;background:url(${c.art}) -${32*th/119}px -${94*th/119}px/${493*th/119}px ${278*th/119}px no-repeat`;grp.appendChild(t);
+      const sh=H*.5;main=gset(grp,W*.72-sh*R/2,(H-sh)/2+dy,sh,ed,false);}
+    else{const sw=Math.min(W*.74,H*.6*R),sh=sw/R;main=gset(grp,(W-sw)/2,(H-sh)/2+dy,sh,ed,false);}
+  }else if(c.L==='B'){
+    const sw=Math.min(W*.84/3.6,H*.5*R),sh=sw/R,gap=sw*.3,x0=(W-(3*sw+2*gap))/2;
+    for(let i=0;i<3;i++)sets.push(gset(grp,x0+i*(sw+gap),(H-sh)/2+dy,sh,ed,false));main=sets[1];
+  }else{const sh=Math.min(H*.7,W*.72/R),sw=sh*R;main=gset(grp,(W-sw)/2,(H-sh)/2+dy+sh*.04,sh,ed,true);}
+  box.insertBefore(wr,box.firstChild);
+  // geometry of the editable parts in box coordinates (after the margin scale)
+  const sc=r=>({x:W/2+(r.x-W/2)*m,y:H/2+(r.y-H/2)*m,w:r.w*m,h:r.h*m});
+  const U=(a,b)=>{const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);return {x,y,w:Math.max(a.x+a.w,b.x+b.w)-x,h:Math.max(a.y+a.h,b.y+b.h)-y};};
+  if(sets.length){main={glass:sets.map(t=>t.glass).reduce(U),plate:sets.map(t=>t.plate).reduce(U)};}
+  wr._geo={glass:sc(main.glass),plate:sc(main.plate),W,H,ink:c.L==='B'?'#171719':'#ffffff'};
+  return wr;
 }
 // ---------- navigation ----------
 let cur=null,hist=[],timer=null,paused=false,raf=0,showHs=false,busy=false,lastBtn=null,sheetOpen=null;
@@ -455,7 +487,7 @@ function go(k,o={}){
   if(sheetOpen)closeSheet(true);
   if(cur&&!o.nohist&&cur!==k)hist.push(cur);
   const old=phone.querySelector('.scr:not(.out)');
-  const sc=build(k,!!o.back);if(showHs)sc.classList.add('showhs');sc.classList.add('pre');phone.appendChild(sc);
+  const sc=build(k,!!o.back);if(showHs)sc.classList.add('showhs');if(old)sc.classList.add('pre');phone.appendChild(sc);
   if(old){old.classList.add('out');setTimeout(()=>old.remove(),360);}
   cur=k;
   (SETUP[k]||(()=>{}))(sc);
@@ -466,13 +498,15 @@ function go(k,o={}){
   renderState();
   try{history.replaceState(null,'','#'+k);}catch(e){}
 }
+// a timer that stops while the onboarding story is paused
+function pwait(sc,ms,fn){let left=ms,last=performance.now();const tick=()=>{if(!sc.isConnected||sc.classList.contains('out'))return;const now=performance.now();if(!paused)left-=now-last;last=now;if(left<=0)fn();else obTimers.push(setTimeout(tick,Math.min(left,40)));};obTimers.push(setTimeout(tick,0));}
 function back(){if(sheetOpen)return closeSheet();if(!hist.length)return;go(hist.pop(),{nohist:true,back:true});}
 function press(d,fn,delay=140){if(busy)return;if(d&&d.classList.contains('dis')){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');const h=sheetOpen?HINT.sheet:HINT[cur];if(h)toast(h);return;}lastBtn=d&&d.classList.contains('btnl')?d:null;busy=true;setTimeout(()=>{busy=false;fn();},delay);}
 function hot(sc,x,y,w,h,fn,target){const b=document.createElement('button');b.className='hs';b.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;b.setAttribute('aria-label','이동');b.onclick=e=>{e.stopPropagation();press(target,fn);};sc.appendChild(b);return b;}
 function tapOn(d,fn){if(!d)return;d.classList.add('tap');d.addEventListener('click',e=>{e.stopPropagation();if(/Chip/.test(d.dataset.n||'')){d.classList.remove('bump');void d.offsetWidth;d.classList.add('bump');}fn(e);});}
 function btn(sc,i,fn,list){const b=(list||bottomBtns(sc))[i];if(!b)return null;b.classList.add('tap');b.addEventListener('click',e=>{e.stopPropagation();press(b,fn);});return b;}
 function setBtn(b,txt,dis){if(!b)return;const s=lbl(b);if(txt&&s&&s.textContent!==txt){s.textContent=txt;if(s.animate)s.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});}b.classList.toggle('dis',!!dis);}
-function working(ms,done){if(lastBtn)lastBtn.classList.add('loading');setTimeout(done,ms);}
+function working(ms,done){const b=lastBtn,k0=cur,s0=sheetOpen;if(b)b.classList.add('loading');setTimeout(()=>{if(b)b.classList.remove('loading');if(cur===k0&&sheetOpen===s0)done();},ms);} // leaving the screen while it loads cancels the step
 function toast(t){let n=phone.querySelector('.toast');if(!n){n=document.createElement('div');n.className='toast';phone.appendChild(n);}n.textContent=t;n.classList.remove('on');void n.offsetWidth;n.classList.add('on');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),1600);}
 // ---------- bottom sheet (stays on top of the current screen) ----------
 function openSheet(){
@@ -487,7 +521,7 @@ function openSheet(){
   const th=rows[0].querySelector('.e.r');if(th){th.src=JOBS[0].thumb;th.style.objectFit='cover';th.style.borderRadius='8px';}
   const rads=rows.map(r=>{const x=document.createElement('div');x.className='rad';x.style.left='280px';x.style.top='25px';r.appendChild(x);return x;});
   const list=[...d.children].filter(c=>c.classList.contains('btnl'));list.forEach(b=>{b.style.left='0';b.style.width='350px';});
-  const close=btn(null,0,()=>closeSheet(),list);const ok=btn(null,1,()=>{working(700,()=>{S.refSent=true;go('m5');toast('작업에 참고 이미지를 추가했어요');});},list);
+  const close=btn(null,0,()=>closeSheet(),list);const ok=btn(null,1,()=>{working(700,()=>{S.refSent=true;S.refJob=S.job;go('m5');});},list);
   const paint=()=>{rows.forEach((r,j)=>{r.classList.toggle('sel',j===S.job);r.style.background=j===S.job?'#fff':'#f7f7f8';r.style.boxShadow=j===S.job?'':'inset 0 0 0 1px #e1e2e4';rads[j].classList.toggle('on',j===S.job);});setBtn(ok,null,S.job<0);renderState();};
   rows.forEach((r,j)=>tapOn(r,()=>{S.job=j;S.purpose=JOBS[j].purpose;paint();}));paint();
   ov.addEventListener('click',()=>closeSheet());
@@ -520,11 +554,11 @@ function carousel(sc,onIndex){
 function onboarding(sc,key){
   const i=OB_ORDER.indexOf(key);if(i<0)return;const lastOb=i===OBN-1;const next=lastOb?null:OB_ORDER[i+1];const toHome=()=>{hist=[];paused=false;go('home');};const prev=i>0?OB_ORDER[i-1]:null;
   const pg=document.createElement('div');pg.className='prog';pg.innerHTML=Array.from({length:OBN},(_,j)=>`<i><b style="width:${j<i?100:0}%"></b></i>`).join('');pg.style.gap='3px';sc.appendChild(pg);
-  if(paused){const p=document.createElement('div');p.className='play';sc.appendChild(p);}
+  if(paused){const p=document.createElement('div');p.className='play';sc.appendChild(p);sc.classList.add('hold');}
   const bar=pg.children[i].firstChild;let acc=0,last=performance.now();const dur=OBMS[key]||6500;
   const tick=t=>{if(!paused&&!sheetOpen)acc+=t-last;last=t;const p=Math.min(1,acc/dur);bar.style.width=p*100+'%';if(p>=1){if(next)go(next);return;}raf=requestAnimationFrame(tick);};
   raf=requestAnimationFrame(tick);
-  hot(sc,326,66,44,44,()=>{paused=!paused;const p=sc.querySelector('.play');if(paused&&!p){const d=document.createElement('div');d.className='play';sc.appendChild(d);}if(!paused&&p)p.remove();},null);
+  hot(sc,326,66,44,44,()=>{paused=!paused;sc.classList.toggle('hold',paused);const p=sc.querySelector('.play');if(paused&&!p){const d=document.createElement('div');d.className='play';sc.appendChild(d);}if(!paused&&p)p.remove();},null);
   const bb=bottomBtns(sc);setText(bb[0],'건너뛰기');setText(bb[1],lastOb?'바로 시작하기':'다음');btn(sc,0,toHome,bb);btn(sc,1,()=>{if(next)go(next);else toHome();},bb);
   const nav=(x,w,fn)=>{const b=document.createElement('button');b.className='hs';b.style.cssText=`left:${x}px;top:130px;width:${w}px;height:96px`;b.onclick=e=>{e.stopPropagation();fn();};sc.appendChild(b);};
   nav(0,110,()=>{if(prev)go(prev,{back:true});});nav(280,110,()=>{if(next)go(next);});
@@ -577,7 +611,7 @@ function webScene(sc,cfg){
   const frame=(r,dur=1300)=>{let k,tx,ty;if(!r){k=fit;tx=0;ty=(VH-900*k)/2;}else{const [x,y,w,h]=r;k=Math.min(VW/w,VH/h,.95);tx=VW/2-(x+w/2)*k;ty=VH/2-(y+h/2)*k;tx=Math.min(0,Math.max(VW-1440*k,tx));ty=900*k<=VH?(VH-900*k)/2:Math.min(0,Math.max(VH-900*k,ty));}
     st.style.transition=dur?`transform ${Math.round(dur*1.32)}ms cubic-bezier(.65,0,.35,1)`:'none';st.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;K=k;sizeCur();};
   const alive=()=>sc.isConnected&&!sc.classList.contains('out');
-  const TS=1.32;const wait=ms=>new Promise((res,rej)=>{obTimers.push(setTimeout(()=>alive()?res():rej('gone'),ms*TS));});
+  const TS=1.32;const wait=ms=>new Promise((res,rej)=>{let left=ms*TS,last=performance.now();const tick=()=>{if(!alive())return rej('gone');const now=performance.now();if(!paused)left-=now-last;last=now;if(left<=0)res();else obTimers.push(setTimeout(tick,Math.min(left,40)));};tick();}); // pausing the story pauses the scene too
   const el=(x,y,w,h,css='',cls='')=>{const d=document.createElement('div');d.className='wo '+cls;d.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;${css}`;layer.appendChild(d);return d;};
   const crop=(x,y,w,h,at,cls='',src)=>el(at?at[0]:x,at?at[1]:y,w,h,`background:url(${WEB[src||img]}) -${x}px -${y}px/1440px 900px no-repeat`,cls);
   const mask=(x,y,w,h,c,rd=0)=>el(x,y,w,h,`background:${c};border-radius:${rd}px`);
@@ -595,7 +629,7 @@ function webScene(sc,cfg){
   frame(null,0);
   const api={frame,wait,el,crop,mask,show,bump,press,ring,moveTo,place,click,type,swap,mark,cur};
   (cfg.prep||(()=>{}))(api);
-  obTimers.push(setTimeout(()=>{if(sc.isConnected)Promise.resolve(cfg.run(api)).catch(()=>{});},cd+1500));
+  pwait(sc,cd+1500,()=>{Promise.resolve(cfg.run(api)).catch(()=>{});});
 }
 const SCENES={
  // Fork: the camera follows each graphic into its slot, then pulls back so the rules read as the result of the upload
@@ -669,7 +703,10 @@ function pkg(box,ci){ // package front built from the chosen graphic
 // ---------- per-screen behaviour ----------
 const TABS=(sc)=>{hot(sc,55,750,70,56,()=>go('home'));hot(sc,125,750,70,56,()=>go('request'));hot(sc,195,750,80,56,()=>go('library'));hot(sc,275,750,60,56,()=>go('m1'));};
 const SETUP={
- splash(sc){[...sc.children].forEach(d=>{if(d.dataset.r==='2'||parseFloat(d.style.top)>=820)d.remove();});const lg=[...sc.children].find(d=>d.dataset.r==='1');if(lg){lg.classList.remove('a');lg.style.top=(422-parseFloat(lg.style.height)/2)+'px';lg.style.opacity=0;lg.style.transform='translateY(8px)';lg.style.transition='opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)';setTimeout(()=>{lg.style.opacity=1;lg.style.transform='none';},260);}timer=setTimeout(()=>go('ob0'),3000);hot(sc,0,0,390,844,()=>go('ob0'));},
+ splash(sc){[...sc.children].forEach(d=>{if(d.dataset.r==='2'||parseFloat(d.style.top)>=820)d.remove();});const lg=[...sc.children].find(d=>d.dataset.r==='1');if(lg){lg.classList.remove('a');lg.style.top=(422-parseFloat(lg.style.height)/2)+'px';lg.style.opacity=0;lg.style.transform='translateY(8px)';lg.style.transition='opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)';setTimeout(()=>{lg.style.opacity=1;lg.style.transform='none';},260);}
+   // leave the splash cleanly: the logo fades on the red first, so no washed-out logo shows through the next screen
+   let left=false;const leave=()=>{if(left)return;left=true;clearTimeout(timer);if(lg){lg.style.transition='opacity .22s ease';lg.style.opacity=0;}timer=setTimeout(()=>go('ob0'),240);};
+   timer=setTimeout(leave,3000);hot(sc,0,0,390,844,leave);},
  ob0(sc){onboarding(sc,'ob0');},
  obw0(sc){onboarding(sc,'obw0');const bs=obBase(sc);
    const web=document.createElement('div');web.className='dcard';web.style.cssText+=';top:240px;background:#171719';web.innerHTML=`<div class="e" style="left:16px;top:16px;width:150px;height:124px;border-radius:14px;overflow:hidden;background:#fff"><div style="height:16px;background:#eaebec;display:flex;gap:3px;align-items:center;padding:0 7px"><i style="width:4px;height:4px;border-radius:50%;background:#c9cacf"></i><i style="width:4px;height:4px;border-radius:50%;background:#c9cacf"></i><i style="width:4px;height:4px;border-radius:50%;background:#c9cacf"></i></div><img src="${WEB['01']}" style="width:150px;height:94px;object-fit:cover;object-position:left top;display:block"></div><div class="t1" style="color:#fff">웹</div><div class="t2" style="color:rgba(255,255,255,.72)">브랜드 기준을 만들고 그래픽을 생성, 수정, 활용해요</div><div class="ck" style="background:rgba(255,255,255,.14);color:#fff">메인 작업 공간</div>`;
@@ -688,8 +725,8 @@ const SETUP={
    const rows=[[REF.img,'레퍼런스 수집','일상에서 찍은 이미지의 요소를 골라요','모바일'],[WEB['04'],'웹으로 전달','진행 중인 웹 작업에 바로 보내요','웹'],[IMG.glassThumb,'결과 확인','웹에서 만든 그래픽을 모바일에서 확인해요','모바일']];
    const els=rows.map((r,i)=>{const d=document.createElement('div');d.className='flow';d.style.top=(240+i*108)+'px';d.innerHTML=`<div class="th"><img src="${r[0]}" alt=""${i===1?' class="webth"':''}></div><div class="tx"><div class="tr"><b>${esc(r[1])}</b><span class="st">${esc(r[3])}</span></div><small>${esc(r[2])}</small></div>`;d.classList.add('a','obA');d.style.transitionDelay=obNext(sc)+'ms';sc.appendChild(d);return d;});
    const cap=document.createElement('div');cap.className='wcap';cap.style.cssText='left:20px;top:578px;width:350px';cap.textContent='웹과 모바일이 하나의 작업으로 이어져요';cap.classList.add('a','obA');const cdl=obNext(sc);cap.style.transitionDelay=cdl+'ms';sc.appendChild(cap);
-   els.forEach((d,i)=>obTimers.push(setTimeout(()=>{els.forEach((e,j)=>{e.classList.toggle('on',j===i);e.classList.toggle('done',j<i);});},cdl+700+i*1500)));
-   obTimers.push(setTimeout(()=>els.forEach(e=>{e.classList.remove('on');e.classList.add('done');}),cdl+700+3*1500));},
+   els.forEach((d,i)=>pwait(sc,cdl+700+i*1500,()=>{els.forEach((e,j)=>{e.classList.toggle('on',j===i);e.classList.toggle('done',j<i);});}));
+   pwait(sc,cdl+700+3*1500,()=>els.forEach(e=>{e.classList.remove('on');e.classList.add('done');}));},
 
  ob1(sc){onboarding(sc,'ob1');[[10,IMG.cloche],[11,IMG.fork],[12,IMG.stack],[13,IMG.glassThumb]].forEach(([r,s])=>{const im=swapImg(sc,r,s);if(im){im.style.background='#fff';im.style.borderRadius='12px';im.style.padding='4px 18px';}});},
  ob2(sc){onboarding(sc,'ob2');},
@@ -731,9 +768,9 @@ const SETUP={
   const sel=t=>{[...tabs.children].forEach((s,j)=>s.classList.toggle('on',j===t));desc.style.opacity=0;setTimeout(()=>{desc.textContent=TAB[t].d;desc.style.opacity=1;},180);b.show(TAB[t].img,TAB[t].r);};
   [...tabs.children].forEach((s,i)=>s.addEventListener('click',e=>{e.stopPropagation();rows.forEach(r=>r.classList.remove('sel'));sel(i);}));
   const rows=JOBSW.map((j,i)=>{const r=document.createElement('div');r.className='wjob tap';r.style.top=(564+i*58)+'px';
-    let label=j[2];if(i===0&&S.done)label='완료';else if(i===0&&S.refSent&&S.job===0)label='참고 1장';
-    r.innerHTML=`<b>${esc(j[0])}</b><small>${esc(j[1])}</small><i>${esc(label)}</i>`;add(r,2);
-    r.addEventListener('click',e=>{e.stopPropagation();rows.forEach((x,k)=>x.classList.toggle('sel',k===i));[...tabs.children].forEach(s=>s.classList.remove('on'));const V=[['08',[433,210,920,576],'수정 전후를 비교하며 잔 크기를 다듬는 중이에요.'],['06',[433,210,920,576],'웹에서 그래픽을 요청하고 후보를 고를 차례예요.'],['02',[433,205,926,580],'대표 그래픽을 분석해 기준 그래픽을 고를 차례예요.']][i];desc.style.opacity=0;setTimeout(()=>{desc.textContent=V[2];desc.style.opacity=1;},180);b.show(V[0],V[1]);toast(`PC의 platekit.app에서 이어서 할 수 있어요`);});return r;});
+    const dn=S.snap&&S.snap.job===i;let label=j[2],sub=j[1];if(dn){label='완료';sub=PURPOSE[S.snap.purpose]+', 그래픽 확정';}else if(S.refSent&&S.refJob===i)label='참고 1장';
+    r.innerHTML=`<b>${esc(j[0])}</b><small>${esc(sub)}</small><i>${esc(label)}</i>`;add(r,2);
+    r.addEventListener('click',e=>{e.stopPropagation();rows.forEach((x,k)=>x.classList.toggle('sel',k===i));[...tabs.children].forEach(s=>s.classList.remove('on'));const V=[['08',[433,210,920,576],'수정 전후를 비교하며 잔 크기를 다듬는 중이에요.'],['06',[433,210,920,576],'웹에서 그래픽을 요청하고 후보를 고를 차례예요.'],['02',[433,205,926,580],'대표 그래픽을 분석해 기준 그래픽을 고를 차례예요.']][i];if(S.snap&&S.snap.job===i)V[2]='그래픽을 확정하고 라이브러리에 저장했어요.';desc.style.opacity=0;setTimeout(()=>{desc.textContent=V[2];desc.style.opacity=1;},180);b.show(V[0],V[1]);toast(`PC의 platekit.app에서 이어서 할 수 있어요`);});return r;});
   setTimeout(()=>b.frame(TAB[0].r),1100);
   TABS(sc);
  },
@@ -741,14 +778,14 @@ const SETUP={
    const all=qa(sc,'Mobile / Chip').find(c=>lbl(c)&&lbl(c).textContent==='전체 보기');tapOn(all,()=>press(all,()=>go('library')));
    const rows=[q(sc,'Recent/Plate Kit 런칭 키비주얼'),q(sc,'Recent/앱 온보딩 일러스트')];
    // recent work reflects what happened in this session
-   rows.forEach((r,j)=>{const c=r.querySelector('[data-n="Mobile / Chip"]');if(S.done&&S.job===j){setText(c,'완료');chipStyle(c,'#171719','#fff');fitChip(c);const th=r.querySelector('.e.r');if(th){const b=document.createElement('div');b.className='e';b.style.cssText=th.style.cssText+';border-radius:8px;overflow:hidden';th.replaceWith(b);graphicInto(b,S.cand,true,{fill:.8});}}
-     else if(S.refSent&&S.job===j){setText(c,'참고 이미지 1장');fitChip(c);}});
-   tapOn(rows[0],()=>press(rows[0],()=>{S.job=0;if(S.purpose<0)S.purpose=JOBS[0].purpose;go(S.done&&S.job===0?'m4':'request');}));tapOn(rows[1],()=>press(rows[1],()=>{S.job=1;if(S.purpose<0)S.purpose=JOBS[1].purpose;go(S.done&&S.job===1?'m4':'request');}));TABS(sc);},
- ref(sc){const b=bottomBtns(sc);btn(sc,0,()=>back(),b);btn(sc,1,()=>go('m2'),b);setText(b[1],'요소 골라서 추가하기');},
+   rows.forEach((r,j)=>{const c=r.querySelector('[data-n="Mobile / Chip"]');if(S.snap&&S.snap.job===j){setText(c,'완료');chipStyle(c,'#171719','#fff');fitChip(c);const th=r.querySelector('.e.r');if(th){const b=document.createElement('div');b.className='e';b.style.cssText=th.style.cssText+';border-radius:8px;overflow:hidden';th.replaceWith(b);graphicInto(b,S.snap.cand,true,{ed:S.snap.edit});}}
+     else if(S.refSent&&S.refJob===j){setText(c,'참고 이미지 1장');fitChip(c);}});
+   const openJob=j=>{if(S.snap&&S.snap.job===j){restoreSnap();go('m4');}else{S.job=j;S.purpose=JOBS[j].purpose;S.cand=-1;S.edit=-1;S.media=[];go('request');}};tapOn(rows[0],()=>press(rows[0],()=>openJob(0)));tapOn(rows[1],()=>press(rows[1],()=>openJob(1)));TABS(sc);},
+ ref(sc){const more=q(sc,'Frame 2147238799');tapOn(more,()=>press(more,()=>go('m2')));const b=bottomBtns(sc);btn(sc,0,()=>back(),b);btn(sc,1,()=>go('m2'),b);setText(b[1],'가져올 요소 고르기');},
  m2(sc){const rows=['Element/형태','Element/구도','Element/자세'].map(n=>q(sc,n));const checks=rows.map(r=>r.querySelector('.chk'));
    q(sc,'Card/이미지').style.background=`center/cover url(${REF.img})`;setText(q(sc,'Card/이미지').querySelector('[data-n="Mobile / Chip"]'),REF.name);fitChip(q(sc,'Card/이미지').querySelector('[data-n="Mobile / Chip"]'));
    rows.forEach((r,j)=>{const t=r.querySelectorAll('.x');setText(t[0],REF.els[j].n);setText(t[1],REF.els[j].k+', '+REF.els[j].d);t[0].style.width='200px';t[1].style.width='280px';});
-   const b=bottomBtns(sc);btn(sc,0,()=>back(),b);setText(b[0],'다른 이미지 보기');const ok=btn(sc,1,()=>openSheet(),b);
+   const b=bottomBtns(sc);btn(sc,0,()=>back(),b);setText(b[0],'이미지 정보 다시 보기');const ok=btn(sc,1,()=>openSheet(),b);
    const paint=()=>{rows.forEach((r,j)=>{const on=S.els.includes(j);checks[j].classList.toggle('on',on);r.classList.toggle('sel',on);});setBtn(ok,S.els.length?`${S.els.length}개 요소 가져오기`:'가져올 요소를 골라 주세요',!S.els.length);renderState();};
    rows.forEach((r,j)=>{r.style.background='#f4f4f5';r.style.boxShadow='none';r.style.transition='background .2s,box-shadow .2s';tapOn(r,()=>{S.els=S.els.includes(j)?S.els.filter(x=>x!==j):[...S.els,j].sort();paint();});});paint();},
  m5(sc){const done=[...sc.children].find(d=>d.dataset.r==='224');if(done){done.classList.remove('a');done.classList.add('pop');}const rg=document.createElement('div');rg.className='ring';sc.appendChild(rg);
@@ -756,7 +793,8 @@ const SETUP={
    setText(sent.querySelectorAll('.x')[1],REF.file);sent.querySelectorAll('[data-n="Mobile / Chip"]').forEach(c=>c.remove());dchips(sent,92,66,(S.els.length?S.els:[0]).map(i=>REF.els[i].n));
    const j=S.job<0?0:S.job;setText(recv.querySelectorAll('.x')[1],JOBS[j].name);const th=recv.querySelector('.e.r');
    if(th&&!JOBS[j].thumb){const b=document.createElement('div');b.className='e';b.style.cssText=th.style.cssText+';background:#eaebec;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:600;color:#5a5c63';b.textContent='APP';th.replaceWith(b);}
-   recv.querySelectorAll('[data-n="Mobile / Chip"]').forEach(c=>c.remove());dchips(recv,92,66,['03 요청','참고 이미지 1장'],i=>i===0);
+   recv.querySelectorAll('[data-n="Mobile / Chip"]').forEach(c=>c.remove());dchips(recv,92,66,[['04 Knife','03 요청'][j],'참고 이미지 1장'],i=>i===0);
+   const nt=q(sc,'Card/다음');if(nt)setText(nt.querySelector('.x'),'웹에서 이 작업을 열면 참고 이미지가 함께 보여요.');
    const b=bottomBtns(sc);btn(sc,0,()=>{S.els=[];go('ref');},b);btn(sc,1,()=>{hist=[];go('home');},b);},
  request(sc){const reqT=q(sc,'Request').querySelector('.x');const j=S.job<0?0:S.job;setText(reqT,JOBS[j].copy+'\n와인잔과 접시 그래픽을 만들어 주세요.');
    const chips=qa(sc,'Mobile / Chip').filter(c=>PURPOSE.includes(lbl(c)?.textContent));const b=bottomBtns(sc);
@@ -764,55 +802,77 @@ const SETUP={
    const paint=()=>{chips.forEach((c,i)=>chipStyle(c,i===S.purpose?'#171719':'#eaebec',i===S.purpose?'#fff':'#171719'));setBtn(go2,null,S.purpose<0);renderState();};
    chips.forEach((c,i)=>tapOn(c,()=>{S.purpose=i;paint();}));paint();
    const ref=q(sc,'Ref'),add=q(sc,'Add');
-   if(S.refSent){ref.style.background=`center/cover url(${REF.img})`;const c=ref.querySelector('[data-n="Mobile / Chip"]');setText(c,REF.els[(S.els[0]??0)].k);if(S.els.length>1){setText(c,REF.els[S.els[0]].k+' 외 '+(S.els.length-1));fitChip(c);}}
+   if(S.refSent&&S.refJob===j){ref.style.background=`center/cover url(${REF.img})`;const c=ref.querySelector('[data-n="Mobile / Chip"]');setText(c,REF.els[(S.els[0]??0)].k);if(S.els.length>1){setText(c,REF.els[S.els[0]].k+' 외 '+(S.els.length-1));fitChip(c);}}
    else{ref.remove();add.style.left='20px';}
    tapOn(add,()=>press(add,()=>{S.els=[];go('ref');}));
    const st=q(sc,'Style');const sth=st.querySelector('.e.r');if(sth){sth.src=IMG.cloche;sth.style.objectFit='cover';sth.style.borderRadius='8px';}tapOn(st,()=>press(st,()=>go('m1')));},
  cands(sc){const box=q(sc,'Selected');const big=box.querySelector('.e.r');const chip=box.querySelector('[data-n="Mobile / Chip"]');const desc=box.querySelector('[data-n="오른쪽 배치"]');const chk=box.querySelector('.chk');
-   const tiles=[...sc.children].filter(r=>['230','231','232'].includes(r.dataset.r)).sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left));
+   const tiles=[...sc.children].filter(r=>['230','231','232'].includes(r.dataset.r)).sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)).map((t,j)=>{const d=document.createElement('div');d.className=t.className.replace(' r','');d.style.cssText=t.style.cssText+';border-radius:8px;overflow:hidden';t.replaceWith(d);graphicInto(d,j,false);return d;});
+   big.style.display='none';const gb=document.createElement('div');gb.className='e';gb.style.cssText='left:12px;top:12px;width:326px;height:184px;border-radius:8px;overflow:hidden';big.after(gb);
    const names=['후보 A','후보 B','후보 C'].map(n=>[...sc.children].find(d=>d.dataset.n===n));
    desc.style.left='67px';chk.style.transition+=',opacity .2s';const ph=document.createElement('div');ph.className='e';ph.style.cssText='left:12px;top:12px;width:326px;height:184px;border-radius:8px;display:grid;place-items:center;font-size:15px;font-weight:600;color:#5a5c63;background:#ffffff;transition:opacity .2s;pointer-events:none';ph.textContent='아래에서 후보를 골라 주세요';box.appendChild(ph);
    const ring=document.createElement('div');ring.className='e';ring.style.cssText='border-radius:10px;box-shadow:0 0 0 2px #ff4242;opacity:0;transition:left .25s var(--ease),opacity .2s;pointer-events:none;top:463px;width:115.3px;height:67px';sc.appendChild(ring);
    const b=bottomBtns(sc);const ok=btn(sc,1,()=>{S.edit=-1;go('edit');},b);btn(sc,0,()=>working(1300,()=>{S.cand=-1;go('cands',{nohist:true});}),b);
    const paint=()=>{const s=S.cand;ph.style.opacity=s<0?1:0;names.forEach((n,j)=>{lbl(n).style.color=j===s?'#ff4242':'#171719';});chk.classList.toggle('on',s>=0);chk.style.opacity=s<0?0:1;chip.style.opacity=s<0?0:1;desc.style.opacity=s<0?0:1;
-     if(s>=0){setText(chip,'후보 '+CANDS[s].L);setText(desc,CANDS[s].d);big.src=CANDS[s].art;big.style.objectFit='contain';big.style.background=CANDS[s].bg;big.style.borderRadius='8px';ring.style.left=(parseFloat(tiles[s].style.left)-2)+'px';ring.style.opacity=1;if(big.animate)big.animate([{opacity:.4},{opacity:1}],{duration:260});}else ring.style.opacity=0;
+     if(s>=0){setText(chip,'후보 '+CANDS[s].L);setText(desc,CANDS[s].d);graphicInto(gb,s,false);ring.style.left=(parseFloat(tiles[s].style.left)-2)+'px';ring.style.opacity=1;if(gb.animate)gb.animate([{opacity:.4},{opacity:1}],{duration:260});}else ring.style.opacity=0;
      setBtn(ok,null,s<0);renderState();};
    tiles.forEach((t,j)=>{const h=document.createElement('button');h.className='hs';h.style.cssText=`left:${t.style.left};top:465px;width:111px;height:105px`;h.onclick=e=>{e.stopPropagation();S.cand=j;paint();};sc.appendChild(h);});paint();},
  edit(sc){const segs=['Seg/손','Seg/배경','Seg/잔'].map(n=>q(sc,n));const order=[0,1,2];// left to right: 잔, 접시, 배경
    const req=q(sc,'Request');const reqT=req.querySelectorAll('.x')[1];const prev=q(sc,'Preview');const pchip=prev.querySelector('[data-n="Mobile / Chip"]');
-   graphicInto(prev,S.cand,false,{fill:.86});
+   const geo=graphicInto(prev,S.cand,false)._geo;prev.appendChild(pchip);
+   const hl=document.createElement('div');hl.className='e';hl.style.cssText=`border:1.5px dashed ${geo.ink};border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s,left .3s var(--ease),top .3s var(--ease),width .3s var(--ease),height .3s var(--ease)`;prev.insertBefore(hl,pchip);
+   pchip.style.transition='opacity .2s,left .3s var(--ease),top .3s var(--ease)';
+   // the label and outline sit on the part that will change: glass, plate or the background itself
+   const mark=()=>{if(S.edit<0){hl.style.opacity=0;return;}const P=6,W=geo.W,H=geo.H;let r=S.edit===0?geo.glass:S.edit===1?geo.plate:null;
+     const box=r?{x:r.x-P,y:r.y-P,w:r.w+2*P,h:r.h+2*P}:{x:8,y:8,w:W-16,h:H-16};Object.assign(hl.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px',borderRadius:(r?10:8)+'px',opacity:1});
+     const cw=pchip.offsetWidth||40,ch=22;let x,y;
+     if(!r){x=box.x+10;y=box.y+10;}
+     else if(S.edit===0){x=box.x+box.w/2-cw/2;y=box.y-ch-6;if(y<8){x=box.x+box.w+8;y=box.y+box.h/2-ch/2;}}
+     else{x=box.x+box.w/2-cw/2;y=box.y+box.h+6;if(y+ch>H-8){y=box.y+box.h/2-ch/2;x=box.x+box.w+8;if(x+cw>W-8)x=box.x-cw-8;}}
+     pchip.style.left=Math.max(8,Math.min(W-cw-8,x))+'px';pchip.style.top=Math.max(8,y)+'px';};
    segs.forEach((s,i)=>{setText(s.querySelector('.x'),EDITS[order[i]].n);s.querySelector('.x').style.width='80px';});
-   req.style.transition='opacity .3s';const b=bottomBtns(sc);const ok=btn(sc,1,()=>working(1400,()=>go('m3')),b);btn(sc,0,()=>working(1200,()=>{S.edit=-1;go('edit',{nohist:true});}),b);
+   req.style.transition='opacity .3s';const b=bottomBtns(sc);const ok=btn(sc,1,()=>working(1400,()=>go('m3')),b);setText(b[0],'선택 초기화');btn(sc,0,()=>{S.edit=-1;paint();},b);
    const paint=()=>{segs.forEach((s,i)=>{const on=order[i]===S.edit;s.classList.toggle('sel',on);const c=s.querySelector('[data-n="Mobile / Chip"]');chipStyle(c,on?'#ff4242':'#ffffff',on?'#fff':'#171719');setText(c,on?'바꿀 요소':'유지');fitChip(c);});
-     req.style.opacity=S.edit<0?0:1;if(S.edit>=0)setText(reqT,EDITS[S.edit].req);pchip.style.opacity=S.edit<0?0:1;if(S.edit>=0){setText(pchip,EDITS[S.edit].n);fitChip(pchip);}setBtn(ok,null,S.edit<0);renderState();};
+     req.style.opacity=S.edit<0?0:1;if(S.edit>=0)setText(reqT,EDITS[S.edit].req);pchip.style.opacity=S.edit<0?0:1;if(S.edit>=0){setText(pchip,EDITS[S.edit].n);fitChip(pchip);}mark();setBtn(ok,null,S.edit<0);renderState();};
    segs.forEach((s,i)=>{s.style.background='#f4f4f5';s.style.boxShadow='none';s.style.transition='background .2s,box-shadow .2s';tapOn(s,()=>{S.edit=S.edit===order[i]?-1:order[i];paint();});});paint();},
- m3(sc){const bf=q(sc,'Before'),af=q(sc,'After');graphicInto(bf,S.cand,false,{fill:.86,dy:10});graphicInto(af,S.cand,true,{fill:.86,dy:10});
+ m3(sc){const bf=q(sc,'Before'),af=q(sc,'After');graphicInto(bf,S.cand,false);graphicInto(af,S.cand,true);
+   // the dark 수정 전 chip disappears on the black close-up, so it turns translucent white there
+   if(CANDS[S.cand<0?0:S.cand].bg==='#171719'){const c=bf.querySelector('[data-n="Mobile / Chip"]');if(c)c.style.background='rgba(255,255,255,.18)';}
    const card=q(sc,'Card/비교');const xs=[...card.children].filter(n=>n.classList.contains('x'));const chips=[...card.children].filter(n=>n.dataset.n==='Mobile / Chip');
    setText(xs[0],'변경 1개, 유지 3개');
-   EDITS.forEach((e,i)=>{const on=i===(S.edit<0?0:S.edit);setText(xs[1+i*2],e.n);setText(xs[2+i*2],on?e.d:e.keep);xs[2+i*2].style.width='200px';chipStyle(chips[i],on?'#ff4242':'#ffffff',on?'#fff':'#171719');setText(chips[i],on?'변경':'유지');});
+   EDITS.forEach((e,i)=>{const on=i===(S.edit<0?0:S.edit);setText(xs[1+i*2],e.n);setText(xs[2+i*2],on?e.d:(i===2?CANDS[S.cand<0?0:S.cand].bgn:e.keep));xs[2+i*2].style.width='200px';chipStyle(chips[i],on?'#ff4242':'#ffffff',on?'#fff':'#171719');setText(chips[i],on?'변경':'유지');});
    const b=bottomBtns(sc);btn(sc,0,()=>go('edit',{back:true}),b);btn(sc,1,()=>{S.media=[];go('media');},b);},
  media(sc){const car=carousel(sc);const checks=[...sc.querySelectorAll('.chk')];
-   const banner=q(sc,'Banner 16:9');if(banner){[...banner.children].forEach(n=>n.remove());graphicInto(banner,S.cand,true,{cover:true,fill:.8});}
+   const banner=q(sc,'Banner 16:9');if(banner){[...banner.children].forEach(n=>n.remove());graphicInto(banner,S.cand,true);
+     // the banner sits in a simple page so the preview reads as a website, not an empty card
+     const pv=banner.parentNode.parentNode;const mk=(css,txt)=>{const d=document.createElement('div');d.className='e';d.style.cssText=css;if(txt)d.textContent=txt;pv.appendChild(d);return d;};
+     mk('left:12px;top:16px;font-size:8px;font-weight:800;letter-spacing:.06em;color:#171719;line-height:10px','PLATE KIT');[0,1,2].forEach(i=>mk(`left:${139+i*18}px;top:19px;width:12px;height:4px;border-radius:2px;background:#d4d4d8`));
+     mk('left:12px;top:216px;width:120px;height:6px;border-radius:3px;background:#e4e4e7');mk('left:12px;top:228px;width:84px;height:6px;border-radius:3px;background:#ececee');
+     [0,1,2].forEach(i=>mk(`left:${12+i*62}px;top:248px;width:55px;height:36px;border-radius:6px;background:#f4f4f5`));}
    const appImg=[...sc.querySelectorAll('img.e.r')].find(i=>i.dataset.r==='76');if(appImg){const b=document.createElement('div');b.className='e';b.style.cssText=appImg.style.cssText+';border-radius:6px;overflow:hidden';appImg.replaceWith(b);graphicInto(b,S.cand,true,{cover:true,fill:.8});}
    const pk=[...sc.querySelectorAll('img.e.r')].find(i=>i.dataset.r==='77');if(pk){const b=document.createElement('div');b.className='e';b.style.cssText=pk.style.cssText;pk.replaceWith(b);pkg(b,S.cand);}
-   const b=bottomBtns(sc);const ok=btn(sc,1,()=>working(900,()=>{S.done=true;S.date=today();go('m4');toast(`선택한 ${S.media.length}개를 내보냈어요`);}),b);btn(sc,0,()=>working(600,()=>{S.done=true;S.date=today();go('library');toast('라이브러리에 저장했어요');}),b);
+   const b=bottomBtns(sc);const ok=btn(sc,1,()=>working(900,()=>{finish(S.media);go('m4');toast(`선택한 ${S.media.length}개를 내보냈어요`);}),b);btn(sc,0,()=>working(600,()=>{finish([]);go('library');toast('라이브러리에 저장했어요');}),b);
    const paint=()=>{car.slides.forEach((s,j)=>{const on=S.media.includes(j);checks[j].classList.toggle('on',on);s.style.boxShadow=on?'inset 0 0 0 2px #ff4242':'none';});setBtn(ok,S.media.length?`선택한 ${S.media.length}개 내보내기`:'내보낼 매체를 골라 주세요',!S.media.length);renderState();};
    car.slides.forEach((s,j)=>{s.classList.add('tap');s.addEventListener('click',e=>{e.stopPropagation();S.media=S.media.includes(j)?S.media.filter(x=>x!==j):[...S.media,j].sort();paint();});});paint();},
- m4(sc){const j=S.job<0?0:S.job;const card=q(sc,'Card/그래픽');graphicInto(card,S.cand,S.edit>=0,{fill:.8});
-   const chip=card.querySelector('[data-n="Mobile / Chip"]');setText(chip,PURPOSE[S.purpose<0?JOBS[j].purpose:S.purpose]);fitChip(chip);
-   setText(q(sc,'Plate Kit 런칭 키비주얼'),JOBS[j].name);
-   const info=q(sc,'Card/정보');const xs=[...info.querySelectorAll('.x')];setText(xs[3],S.date||today());setText(xs[5],S.media.length?S.media.map(i=>MEDIA[i]).join(', '):'라이브러리에만 저장했어요');xs[5].style.width='230px';
-   const cs=[...q(sc,'Card/다시 쓰기').querySelectorAll('[data-n="Mobile / Chip"]')];cs.forEach(c=>chipStyle(c,'#ffffff','#171719'));const to=[()=>{S.cand=-1;S.edit=-1;go('request');},()=>go('media'),()=>go('edit')];cs.forEach((c,i)=>tapOn(c,()=>{chipStyle(c,'#171719','#fff');press(c,to[i],220);}));
-   const b=bottomBtns(sc);btn(sc,0,()=>go('media'),b);btn(sc,1,()=>{S.cand=-1;S.edit=-1;S.media=[];go('request');},b);},
+ m4(sc){const j=S.job<0?0:S.job;const card=q(sc,'Card/그래픽');const V=S.view;
+   if(V){const g=card.querySelector('.e.r');if(g)g.remove();card.style.background=V.bg;const im=document.createElement('img');im.className='e gimg';im.alt='';im.src=V.src;im.style.cssText='left:0;top:0;width:350px;height:230px;object-fit:contain;border-radius:12px';card.insertBefore(im,card.firstChild);
+     const probe=new Image();probe.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cv.height=1;const cx=cv.getContext('2d');cx.drawImage(probe,4,Math.round(probe.naturalHeight/2),1,1,0,0,1,1);const d=cx.getImageData(0,0,1,1).data;if(d[3]>200)card.style.background=`rgb(${d[0]},${d[1]},${d[2]})`;}catch(e){}};probe.src=V.src;}
+   else graphicInto(card,S.cand,S.edit>=0);
+   const chip=card.querySelector('[data-n="Mobile / Chip"]');setText(chip,V?V.cat:PURPOSE[S.purpose<0?JOBS[j].purpose:S.purpose]);fitChip(chip);
+   setText(q(sc,'Plate Kit 런칭 키비주얼'),V?V.name:JOBS[j].name);
+   const info=q(sc,'Card/정보');const xs=[...info.querySelectorAll('.x')];setText(xs[3],V?V.date:(S.date||today()));setText(xs[5],V?V.use:(S.media.length?S.media.map(i=>MEDIA[i]).join(', '):'라이브러리에만 저장했어요'));xs[5].style.width='230px';
+   const cs=[...q(sc,'Card/다시 쓰기').querySelectorAll('[data-n="Mobile / Chip"]')];cs.forEach(c=>chipStyle(c,'#ffffff','#171719'));setText(cs[1],'매체 바꾸기');fitChip(cs[1]);cs[2].style.left=(parseFloat(cs[1].style.left)+cs[1].offsetWidth+6)+'px';const later=()=>toast('PC의 platekit.app에서 이어서 할 수 있어요');const to=[()=>{S.view=null;S.cand=-1;S.edit=-1;go('request');},()=>V?later():go('media'),()=>V?later():go('edit')];cs.forEach((c,i)=>tapOn(c,()=>{chipStyle(c,'#171719','#fff');press(c,to[i],220);}));
+   const b=bottomBtns(sc);setText(b[0],V?'라이브러리로 돌아가기':'다른 매체로 내보내기');btn(sc,0,()=>V?back():go('media'),b);btn(sc,1,()=>{S.view=null;S.cand=-1;S.edit=-1;S.media=[];go('request');},b);},
  library(sc){const chips=qa(sc,'Mobile / Chip');const items=[...sc.querySelectorAll('[data-n^="Item/"]')];
-   if(S.done){const it=items[0];const th=it.querySelector('.e.r');const box=document.createElement('div');box.className='e';box.style.cssText=th.style.cssText+';border-radius:12px;overflow:hidden';th.replaceWith(box);graphicInto(box,S.cand,S.edit>=0,{fill:.78});const xs=it.querySelectorAll('.x');setText(xs[0],JOBS[S.job<0?0:S.job].name);xs[0].style.width='171px';xs[0].style.overflow='hidden';xs[0].style.textOverflow='ellipsis';setText(xs[1],PURPOSE[S.purpose<0?0:S.purpose]+', 방금 저장');}
+   const SN=S.snap;if(SN){const it=items[0];const th=it.querySelector('.e.r');const box=document.createElement('div');box.className='e';box.style.cssText=th.style.cssText+';border-radius:12px;overflow:hidden';th.replaceWith(box);graphicInto(box,SN.cand,true,{ed:SN.edit});const xs=it.querySelectorAll('.x');setText(xs[0],JOBS[SN.job].name);xs[0].style.width='171px';xs[0].style.overflow='hidden';xs[0].style.textOverflow='ellipsis';setText(xs[1],PURPOSE[SN.purpose]+', 방금 저장');}
    const cat=it=>lbl(it.querySelectorAll('.x')[1]).textContent.split(',')[0];const pos=items.map(i=>[i.style.left,i.style.top]);
    const paint=sel=>{chips.forEach((c,j)=>chipStyle(c,j===sel?'#171719':'#eaebec',j===sel?'#fff':'#171719'));const f=sel===0?null:lbl(chips[sel]).textContent;let k=0;items.forEach(it=>{const show=!f||cat(it)===f;it.style.transition='opacity .25s,left .3s var(--ease),top .3s var(--ease)';it.style.opacity=show?1:0;it.style.pointerEvents=show?'':'none';if(show){it.style.left=pos[k][0];it.style.top=pos[k][1];k++;}});};
-   chips.forEach((c,j)=>tapOn(c,()=>paint(j)));items.forEach((it,i)=>tapOn(it,()=>press(it,()=>go(i===0&&S.done?'m4':'m4'))));paint(0);TABS(sc);},
+   chips.forEach((c,j)=>tapOn(c,()=>paint(j)));const META=[['11월 28일','웹 배너, 앱 화면'],['11월 21일','앱 화면'],['11월 14일','패키지'],['11월 7일','웹 배너']];
+   items.forEach((it,i)=>tapOn(it,()=>press(it,()=>{if(i===0&&SN){restoreSnap();go('m4');return;}const im=it.querySelector('img.e.r');const xs=it.querySelectorAll('.x');S.view={name:lbl(xs[0]).textContent,cat:cat(it),src:im?im.src:'',bg:'#f4f4f5',date:META[i][0],use:META[i][1]};go('m4');})));paint(0);TABS(sc);},
  m1(sc){[[88,IMG.cloche],[89,IMG.fork],[90,IMG.stack]].forEach(([r,s])=>{const im=swapImg(sc,r,s,'cover');if(im)im.style.borderRadius='8px';});
    const b=bottomBtns(sc);btn(sc,0,()=>toast('지금은 버전 1.2를 쓰고 있어요'),b);btn(sc,1,()=>{S.cand=-1;S.edit=-1;go('request');},b);tapOn(q(sc,'Card/쓰임'),e=>press(e.currentTarget,()=>go('library')));}
 };
-document.getElementById('restart').onclick=()=>{hist=[];paused=false;Object.assign(S,{els:[],refSent:false,job:-1,purpose:-1,cand:-1,edit:-1,media:[],done:false,date:null});go('splash');};
+document.getElementById('restart').onclick=()=>{hist=[];paused=false;Object.assign(S,{els:[],refSent:false,refJob:-1,job:-1,purpose:-1,cand:-1,edit:-1,media:[],done:false,date:null,snap:null,view:null});go('splash');};
 document.getElementById('back').onclick=back;
 document.getElementById('hsbtn').onclick=e=>{showHs=!showHs;e.currentTarget.style.background=showHs?'var(--ink)':'';e.currentTarget.style.color=showHs?'var(--panel)':'';phone.querySelectorAll('.scr').forEach(s=>s.classList.toggle('showhs',showHs));};
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='Backspace'||e.key==='Escape'){e.preventDefault();back();}});
