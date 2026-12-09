@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="PLATE KIT"><meta name="theme-color" content="#ffffff"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>PLATE KIT 모바일 프로토타입</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -264,6 +264,13 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sa
 @media(max-width:899px){.stagewrap.introon{min-height:100svh;display:block;padding:0}.stagewrap.introon .phone{display:none}#intro{position:relative}.ibody{grid-template-columns:minmax(0,1fr)}.hero{padding:0 0 24px}.hero .mini{display:none}.stage2{flex-direction:column}.mini{transform:scale(.9)}.arrow svg{transform:rotate(90deg)}.iwrap{padding:20px 16px}}
 
 @media(max-width:899px){.app{grid-template-columns:minmax(0,1fr);height:auto}.rail{order:2;border-right:0;border-top:1px solid var(--line);padding:24px max(16px,env(safe-area-inset-left,0px)) 32px}.stagewrap{order:1;padding:20px 0}}
+/* app view (default): only the app, as people meet it. ?presenter brings back the screen map */
+body.appmode{overflow:hidden;overscroll-behavior:none}
+body.appmode .rail{display:none}
+body.appmode .app{display:block;height:100svh}
+body.appmode .stagewrap{display:grid;place-items:center;height:100svh;padding:0;overflow:hidden;background:#e9e9ec}
+body.appmode .phone{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+@media(max-width:600px){body.appmode,body.appmode .stagewrap{background:#fff}body.appmode .phone{border-radius:0;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.a,.ch,.popc,.popi{transition:none!important;opacity:1;transform:none}.sheetwrap{transition:none}}
 </style>
 
@@ -881,7 +888,9 @@ document.getElementById('back').onclick=back;
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='Backspace'||e.key==='Escape'){e.preventDefault();back();}});
 let sx=null,sy=0;phone.addEventListener('touchstart',e=>{const t=e.touches[0];const r=phone.getBoundingClientRect();sx=(t.clientX-r.left)/r.width<0.07?t.clientX:null;sy=t.clientY;},{passive:true});
 phone.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0];if(t.clientX-sx>60&&Math.abs(t.clientY-sy)<80)back();sx=null;});
-function fit(){const narrow=innerWidth<900;const aw=narrow?innerWidth-32:wrap.clientWidth-48;const ah=narrow?innerHeight*0.9:wrap.clientHeight-48;const s=Math.min(1,aw/410,ah/864);phone.style.transform=`scale(${s})`;phone.style.margin=narrow?`${-(844*(1-s))/2}px ${-(390*(1-s))/2}px`:'0';}
+const PRES=new URLSearchParams(location.search).has('presenter');if(!PRES)document.body.classList.add('appmode');
+function fit(){if(!PRES){const w=innerWidth,h=innerHeight,mob=w<=600;const s=mob?Math.min(w/390,h/844):Math.min(1,(w-48)/410,(h-48)/864);phone.style.transform=`scale(${s})`;phone.style.margin=`${-(844*(1-s))/2}px ${-(390*(1-s))/2}px`;return;}
+  const narrow=innerWidth<900;const aw=narrow?innerWidth-32:wrap.clientWidth-48;const ah=narrow?innerHeight*0.9:wrap.clientHeight-48;const s=Math.min(1,aw/410,ah/864);phone.style.transform=`scale(${s})`;phone.style.margin=narrow?`${-(844*(1-s))/2}px ${-(390*(1-s))/2}px`:'0';}
 const ro=new ResizeObserver(fit);ro.observe(wrap);addEventListener('resize',fit);fit();
 
 // ---------- service intro (web + mobile) ----------
