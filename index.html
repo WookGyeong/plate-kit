@@ -46,7 +46,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sa
 .phone{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);--sheet:cubic-bezier(.2,.9,.25,1);position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;background:#fff;box-shadow:0 0 0 10px #171719,0 0 0 11px #3a3a40,0 30px 60px -20px rgba(0,0,0,.35);transform-origin:center center;font-family:Pretendard,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
 .scr{position:absolute;inset:0;overflow:hidden;transition:opacity .34s var(--ease)}
 .scr.pre{opacity:0}
-.scr.out{opacity:0;transition-duration:.3s;pointer-events:none}
+.scr.out{opacity:0;transition-duration:.16s;transition-timing-function:ease-out;pointer-events:none} /* the old screen clears before the new one rises, so no ghost of it shows through */
 .e{position:absolute}
 .e.x{white-space:pre-wrap;word-break:keep-all}
 .e.x.nw{white-space:pre}
@@ -60,9 +60,9 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sa
 .ln2{display:block;overflow:hidden;padding:3px 0 5px;margin:-3px 0 -5px}
 .ln2>i{display:block;font-style:normal;opacity:0;transform:translateY(70%);transition:transform .9s cubic-bezier(.16,1,.3,1),opacity .6s ease}
 .in .ln2>i{opacity:1;transform:none}
-.popi{opacity:0;transform:translateY(10px) scale(.9);transition:opacity .44s ease,transform .75s var(--spring)}
+.popi{opacity:0;transform:translateY(8px);transition:opacity .44s ease,transform .6s var(--ease)}
 .in .popi{opacity:1;transform:none}
-.popc{opacity:0;transform:translateY(8px) scale(.6);transition:opacity .44s ease,transform .8s var(--spring),background .3s}
+.popc{opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .5s var(--ease),background .3s}
 .in .popc{opacity:1;transform:none}
 .chk{position:absolute;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1.5px #c9cacf;transition:background .18s,box-shadow .18s;display:grid;place-items:center}
 .chk svg{width:62%;height:62%}
@@ -94,7 +94,6 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sa
 @keyframes sp{to{transform:rotate(360deg)}}
 .scr.hold *,.scr.hold *::after{animation-play-state:paused!important}
 .hs{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;border-radius:12px;z-index:3}
-.flash .hs,.showhs .hs,.flash .tap,.showhs .tap{outline:2px solid rgba(255,66,66,.6);outline-offset:-2px}
 .car{overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;cursor:grab;scroll-snap-type:x mandatory}
 .car::-webkit-scrollbar{display:none}
 .car.drag{cursor:grabbing;scroll-snap-type:none}
@@ -114,7 +113,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sa
 .sheetwrap.on{transform:none}
 .sheetwrap.closing{transform:translateY(105%);transition:transform .26s ease-in}
 .sheetwrap>*{pointer-events:auto}
-.toast{position:absolute;left:50px;right:50px;top:58px;text-align:center;background:#171719;color:#fff;border-radius:14px;padding:13px 16px;font-size:14px;font-weight:600;z-index:9;opacity:0;transform:translateY(-14px) scale(.96);transition:opacity .2s,transform .4s var(--spring);pointer-events:none}
+.toast{position:absolute;left:20px;right:20px;top:620px;text-align:center;background:rgba(23,23,25,.94);color:#fff;border-radius:14px;padding:13px 16px;font-size:14px;line-height:20px;font-weight:600;letter-spacing:-.005em;z-index:9;opacity:0;transform:translateY(var(--from,12px));transition:opacity .2s ease,transform .36s var(--ease);pointer-events:none;box-shadow:0 8px 24px -12px rgba(23,23,25,.5)}
 .toast.on{opacity:1;transform:none}
 .pop{animation:pop .5s var(--spring) both .15s}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
@@ -160,23 +159,24 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sa
 .wscard{position:absolute;left:20px;width:350px;height:64px;border-radius:12px;background:#171719;overflow:hidden}
 .wscard .wt{position:absolute;left:8px;top:8px;width:76px;height:48px;border-radius:8px;overflow:hidden;background:#fff}
 .wscard .wt img{position:absolute;left:0;top:0;width:76px;height:48px;object-fit:cover;object-position:left top}
-.wscard b{position:absolute;left:96px;top:12px;font-size:14px;font-weight:700;color:#fff;line-height:20px}
-.wscard small{position:absolute;left:96px;top:34px;font-size:12px;color:rgba(255,255,255,.62);line-height:16px}
-.wscard i{position:absolute;right:14px;top:21px;height:22px;padding:4px 8px;border-radius:999px;background:#ff4242;color:#fff;font-size:11px;font-weight:700;font-style:normal;line-height:14px}
+.wscard b{position:absolute;left:96px;top:13px;font-size:14px;font-weight:600;color:#fff;line-height:20px}
+.wscard small{position:absolute;left:96px;top:35px;font-size:12px;color:rgba(255,255,255,.62);line-height:16px}
+.wscard i{position:absolute;right:16px;top:21px;height:22px;padding:4px 8px;border-radius:999px;background:#ff4242;color:#fff;font-size:11px;font-weight:700;font-style:normal;line-height:14px}
 .wtabs{position:absolute;left:20px;display:flex;gap:6px}
 .wtabs span{height:32px;padding:7px 14px;border-radius:999px;background:#eaebec;color:#171719;font-size:13px;font-weight:700;line-height:18px;cursor:pointer;transition:background .24s,color .24s}
 .wtabs span.on{background:#171719;color:#fff}
 .wdesc{position:absolute;left:20px;width:350px;font-size:13px;color:#5a5c63;line-height:18px;transition:opacity .2s}
 .wjob{position:absolute;left:20px;width:350px;height:52px;border-radius:12px;background:#f4f4f5;cursor:pointer;transition:background .24s,box-shadow .24s}
 .wjob.sel{background:#fff;box-shadow:inset 0 0 0 2px #ff4242}
-.wjob b{position:absolute;left:16px;top:8px;font-size:14px;font-weight:500;color:#171719;line-height:20px}
-.wjob small{position:absolute;left:16px;top:28px;font-size:12px;color:#5a5c63;line-height:16px}
-.wjob i{position:absolute;right:14px;top:15px;height:22px;padding:4px 8px;border-radius:999px;background:#fff;color:#171719;font-size:11px;font-weight:700;font-style:normal;line-height:14px}
+.wjob b{position:absolute;left:16px;top:7px;font-size:14px;font-weight:600;color:#171719;line-height:20px}
+.wjob small{position:absolute;left:16px;top:29px;font-size:12px;color:#5a5c63;line-height:16px}
+.wjob i{position:absolute;right:16px;top:15px;height:22px;padding:4px 8px;border-radius:999px;background:#fff;color:#171719;font-size:11px;font-weight:700;font-style:normal;line-height:14px}
 .wjob.sel i{background:#171719;color:#fff}
 .wsec{position:absolute;left:20px;font-size:15px;font-weight:700;color:#171719;line-height:22px}
 .wchips{position:absolute;display:flex;gap:6px;flex-wrap:wrap}
-.wchips span{height:28px;padding:6px 12px;border-radius:999px;background:#eaebec;color:#171719;font-size:12px;font-weight:700;line-height:16px;letter-spacing:.025em;transition:background .4s,color .4s,transform .5s var(--spring)}
-.wchips span.on{background:#171719;color:#fff;transform:scale(1.04)}
+.wchips span{height:28px;padding:6px 12px;border-radius:999px;background:#eaebec;color:#171719;font-size:12px;font-weight:700;line-height:16px;letter-spacing:.025em;transition:opacity .4s ease,transform .5s var(--ease),background .4s,color .4s}
+.wchips span.popc{opacity:0;transform:translateY(6px)}.in .wchips span.popc{opacity:1;transform:none}.in .wchips span.popc.on{transform:scale(1.04)}
+.wchips span.on{background:#171719;color:#fff}
 .wchips span.done{background:#ffe1e1;color:#ff4242}
 .wcap{position:absolute;font-size:15px;font-weight:700;color:#171719;letter-spacing:.01em;line-height:22px}
 .dcard{position:absolute;left:20px;width:350px;height:156px;border-radius:24px;overflow:hidden}
@@ -264,7 +264,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sa
 @media(max-width:899px){.stagewrap.introon{min-height:100svh;display:block;padding:0}.stagewrap.introon .phone{display:none}#intro{position:relative}.ibody{grid-template-columns:minmax(0,1fr)}.hero{padding:0 0 24px}.hero .mini{display:none}.stage2{flex-direction:column}.mini{transform:scale(.9)}.arrow svg{transform:rotate(90deg)}.iwrap{padding:20px 16px}}
 
 @media(max-width:899px){.app{grid-template-columns:minmax(0,1fr);height:auto}.rail{order:2;border-right:0;border-top:1px solid var(--line);padding:24px max(16px,env(safe-area-inset-left,0px)) 32px}.stagewrap{order:1;padding:20px 0}}
-@media(prefers-reduced-motion:reduce){.a,.ch,.popc{transition:none!important;opacity:1;transform:none}.sheetwrap{transition:none}}
+@media(prefers-reduced-motion:reduce){.a,.ch,.popc,.popi{transition:none!important;opacity:1;transform:none}.sheetwrap{transition:none}}
 </style>
 
 <div class="app">
@@ -276,7 +276,6 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sa
     <div class="ctrl">
       <button class="btn" id="restart">처음부터</button>
       <button class="btn" id="back">뒤로</button>
-      <button class="btn" id="hsbtn">누를 곳 보기</button>
     </div>
         <div class="state" id="state"></div>
     <nav id="map"></nav>
@@ -321,7 +320,7 @@ const R={"46": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimH
     if(/button|작업 선택 열기/.test(m.n||'')&&m.h>=50&&Math.abs(m.y-687)<1)m.y=684;
     // chips that sit in a row: one 6px gap everywhere
     const ch=(m.k||[]).filter(c=>c.n==='Mobile / Chip');const rows={};ch.forEach(c=>(rows[c.y+'_'+c.h]=rows[c.y+'_'+c.h]||[]).push(c));
-    Object.values(rows).forEach(r=>{r.sort((a,b)=>a.x-b.x);for(let i=1;i<r.length;i++){const g=r[i].x-(r[i-1].x+r[i-1].w);if(g>=0&&g<=10)r[i].x=r[i-1].x+r[i-1].w+6;}});
+    Object.values(rows).forEach(r=>{r.sort((a,b)=>a.x-b.x);const G=r.map((c,i)=>i?c.x-(r[i-1].x+r[i-1].w):0);for(let i=1;i<r.length;i++){if(G[i]>=0&&G[i]<=10)r[i].x=r[i-1].x+r[i-1].w+6;}});
   }));
   for(const k in TREE)if(/^ob/.test(k))TREE[k].k.forEach(n=>{if(n.t==='x'&&n.y===132&&n.segs[0][1]>=22)n.y=140;});
   // home: headline gets air above the standard card, cards on a 12px rhythm, labels pinned to the same corner
@@ -334,6 +333,9 @@ const R={"46": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimH
   // element tiles: the names now match the element list on the next screen (the English raster read "Center Deployment")
   const TN={'Frame 2147240212':'둥근 접시','Frame 2147240213':'가운데 배치','Frame 2147240214':'잔의 곡선'};
   [...TREE.ref.k].forEach(n=>{if(n.n&&TN[n.n]){const c=n.k[0];c.x=(n.w-c.w)/2;c.y=29;c.k[0].segs[0][2]=700;n.k=[c,{t:'x',n:'Name',x:0,y:61,w:n.w,h:22,al:'C',ar:'H',segs:[[TN[n.n],15,700,'#171719',-0.01,22]]}];}});
+  // list rows: one title weight, tall cards keep a 16px thumbnail inset
+  ['Recent/Plate Kit 런칭 키비주얼','Recent/앱 온보딩 일러스트'].forEach(nm=>{const r=find('home',nm);r.k.forEach(c=>{if(c.t==='x')c.segs[0][2]=600;});});
+  ['Card/보낸 이미지','Card/받은 작업'].forEach(nm=>{const r=find('m5',nm);r.k.forEach(c=>{if(c.t==='r')c.x=16;});});
   // library: captions belong to the tile above, so rows get a clear 20px break
   TREE.library.k.forEach(n=>{if(/^Item\//.test(n.n)&&n.y===523)n.y=533;});
   // brand standard: balanced card padding, five rows on a 44px rhythm
@@ -357,7 +359,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // ---------- shared data (one service) ----------
 const IMG={photo:R[213],photoSm:R[225],cloche:R[202],fork:R[203],stack:R[204],glassThumb:R[207],glassThumb2:R[226],glass:R[235],glassBig:R[236],libGlass:R[238],libCloche:R[239],libFork:R[240],libStack:R[241]};
 const REF={name:'와인잔과 접시',file:'와인잔과 접시 사진',img:IMG.photo,els:[{k:'형태',n:'둥근 접시',d:'잔을 받치는 둥근 접시의 실루엣'},{k:'배치',n:'가운데 배치',d:'잔과 접시가 화면 중앙에 정렬된 구성'},{k:'곡선',n:'잔의 곡선',d:'볼에서 손잡이로 이어지는 잔의 곡선'}]};
-const JOBS=[{name:'Plate Kit 런칭 키비주얼',fmt:'Marketing, 1920×1080',purpose:0,thumb:IMG.glassThumb,copy:'신제품 출시 배너에 사용할'},{name:'앱 온보딩 일러스트',fmt:'Product, 1080×1920',purpose:1,thumb:null,copy:'앱 온보딩 화면에 사용할'}];
+const JOBS=[{name:'Plate Kit 런칭 키비주얼',fmt:'Marketing, 1920×1080',purpose:0,thumb:IMG.glassThumb,copy:'신제품 출시 배너에 사용할'},{name:'앱 온보딩 일러스트',fmt:'Product, 1080×1920',purpose:1,thumb:R[208],copy:'앱 온보딩 화면에 사용할'}];
 const PURPOSE=['Marketing','Product','BX'];
 const CANDS=[{L:'A',d:'오른쪽 배치',art:R[252],bg:'#ff4242',bgn:'브랜드 레드 단색'},{L:'B',d:'세 개 반복',art:R[253],bg:'#eaebec',bgn:'라이트 그레이 단색'},{L:'C',d:'클로즈업',art:R[254],bg:'#171719',bgn:'블랙 단색'}];
 const EDITS=[{n:'잔',d:'잔 크기 확대',req:'잔을 조금 더 크게 해 주세요.',keep:'와인잔의 실루엣'},{n:'접시',d:'접시 폭 확대',req:'접시를 조금 더 넓게 해 주세요.',keep:'와인잔 아래의 접시'},{n:'배경',d:'여백 확대',req:'배경 여백을 조금 넓혀 주세요.',keep:'브랜드 레드 단색'}];
@@ -487,13 +489,12 @@ function go(k,o={}){
   if(sheetOpen)closeSheet(true);
   if(cur&&!o.nohist&&cur!==k)hist.push(cur);
   const old=phone.querySelector('.scr:not(.out)');
-  const sc=build(k,!!o.back);if(showHs)sc.classList.add('showhs');if(old)sc.classList.add('pre');phone.appendChild(sc);
+  const sc=build(k,!!o.back);if(old)sc.classList.add('pre');phone.appendChild(sc);
   if(old){old.classList.add('out');setTimeout(()=>old.remove(),360);}
   cur=k;
   (SETUP[k]||(()=>{}))(sc);
   if(sc._ob){const fd=sc._ob.base+sc._ob.idx*sc._ob.step+80;[...sc.children].forEach(d=>{if(d.classList.contains('btnl'))d.style.transitionDelay=fd+'ms';});}
   const enterAt=old?110:0;setTimeout(()=>{sc.classList.remove('pre');requestAnimationFrame(()=>sc.classList.add('in'));},enterAt);
-  sc.addEventListener('click',e=>{if(e.target.closest('.tap,.hs,.car'))return;sc.classList.add('flash');setTimeout(()=>sc.classList.remove('flash'),450);});
   document.querySelectorAll('#map button').forEach(b=>b.classList.toggle('cur',b.dataset.k===k));
   renderState();
   try{history.replaceState(null,'','#'+k);}catch(e){}
@@ -507,7 +508,10 @@ function tapOn(d,fn){if(!d)return;d.classList.add('tap');d.addEventListener('cli
 function btn(sc,i,fn,list){const b=(list||bottomBtns(sc))[i];if(!b)return null;b.classList.add('tap');b.addEventListener('click',e=>{e.stopPropagation();press(b,fn);});return b;}
 function setBtn(b,txt,dis){if(!b)return;const s=lbl(b);if(txt&&s&&s.textContent!==txt){s.textContent=txt;if(s.animate)s.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});}b.classList.toggle('dis',!!dis);}
 function working(ms,done){const b=lastBtn,k0=cur,s0=sheetOpen;if(b)b.classList.add('loading');setTimeout(()=>{if(b)b.classList.remove('loading');if(cur===k0&&sheetOpen===s0)done();},ms);} // leaving the screen while it loads cancels the step
-function toast(t){let n=phone.querySelector('.toast');if(!n){n=document.createElement('div');n.className='toast';phone.appendChild(n);}n.textContent=t;n.classList.remove('on');void n.offsetWidth;n.classList.add('on');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),1600);}
+function toast(t){let n=phone.querySelector('.toast');if(!n){n=document.createElement('div');n.className='toast';phone.appendChild(n);}n.textContent=t;
+  const sc=phone.querySelector('.scr:not(.out)');let y=844-34-8;if(sc)[...sc.children].forEach(d=>{const t2=parseFloat(d.style.top);if((d.classList.contains('btnl')||d.classList.contains('hs'))&&t2>=680)y=Math.min(y,t2);});
+  if(sheetOpen)y=378; // over the dim, above the sheet, never over its rowsn.style.top=(y-12-46)+'px';n.style.setProperty('--from','12px');
+  n.classList.remove('on');void n.offsetWidth;n.classList.add('on');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),1600);}
 // ---------- bottom sheet (stays on top of the current screen) ----------
 function openSheet(){
   if(sheetOpen)return;const sc=phone.querySelector('.scr:not(.out)');
@@ -518,7 +522,7 @@ function openSheet(){
   const d=el(g,'sheet');wrap2.appendChild(d);
   const card=d.children[0];const rows=[q(d,'Plate Kit 런칭 키비주얼'),q(d,'앱 온보딩 일러스트')];
   rows.forEach(r=>{r.style.width='314px';r.style.left='18px';r.style.borderRadius='12px';});
-  const th=rows[0].querySelector('.e.r');if(th){th.src=JOBS[0].thumb;th.style.objectFit='cover';th.style.borderRadius='8px';}
+  rows.forEach((r,j)=>{let th=r.querySelector('.e.r')||r.querySelector('[data-n="썸네일"]');if(!th)return;if(th.tagName!=='IMG'){const im=document.createElement('img');im.className='e r';im.alt='';im.style.cssText=th.style.cssText;th.replaceWith(im);th=im;}th.src=JOBS[j].thumb;th.style.objectFit='cover';th.style.borderRadius='8px';th.style.background='';});
   const rads=rows.map(r=>{const x=document.createElement('div');x.className='rad';x.style.left='280px';x.style.top='25px';r.appendChild(x);return x;});
   const list=[...d.children].filter(c=>c.classList.contains('btnl'));list.forEach(b=>{b.style.left='0';b.style.width='350px';});
   const close=btn(null,0,()=>closeSheet(),list);const ok=btn(null,1,()=>{working(700,()=>{S.refSent=true;S.refJob=S.job;go('m5');});},list);
@@ -637,7 +641,7 @@ const SCENES={
   prep(a){a.mask(476,277,630,226,'#f8f8f8',12);a.mask(479,596,835,160,'#f8f8f8');a.mask(1250,553,70,28,'#f8f8f8');},
   async run(a){await a.wait(500);a.frame([418,215,479,300]);await a.wait(1500);a.mark(0);a.place(1000,620);
    const X=[479,691,903];
-   for(let i=0;i<3;i++){if(i===2){a.frame([672,200,479,300]);await a.wait(900);}
+   for(let i=0;i<3;i++){if(i===2){a.frame([681,255,432,270]);await a.wait(900);}
      const c=a.crop(X[i],280,200,220,[X[i]+360,470],'ghost hide');c.style.transform='rotate(-6deg) scale(.9)';a.show(c);c.style.transform='rotate(-6deg) scale(.9)';
      a.place(X[i]+420,560);await a.moveTo(X[i]+440,560,500);await a.click();
      c.style.left=X[i]+'px';c.style.top='280px';c.style.transform='none';a.cur.style.transition='left 1.3s cubic-bezier(.65,0,.35,1),top 1.3s cubic-bezier(.65,0,.35,1)';a.cur.style.left=(X[i]+120)+'px';a.cur.style.top='420px';await a.wait(1050);c.classList.remove('ghost');a.bump(c);await a.wait(420);}
@@ -648,13 +652,13 @@ const SCENES={
  // Make: close on the sentence while it is typed, wide for the button, then a slow dolly across the candidates as they arrive
  make:{start:'06',caption:'문장으로 요청하면 같은 기준의 후보가 나와요',chips:['요청 입력','후보 생성','후보 선택'],
   prep(a){a.mask(479,278,835,36,'#f8f8f8');a.mask(479,344,835,40,'#f8f8f8');},
-  async run(a){a.frame([474,208,625,391]);await a.wait(1400);a.mark(0);a.place(1000,330);await a.moveTo(700,300,800);await a.click();
+  async run(a){a.frame([470,208,660,412]);await a.wait(1400);a.mark(0);a.place(1000,330);await a.moveTo(700,300,800);await a.click();
    await a.type(479,280,620,32,2400);
    for(const kx of [[513,125],[710,125],[903,62]]){const k=a.crop(kx[0],280,kx[1],32);a.bump(k);await a.wait(200);}
    const note=a.crop(479,344,835,40,null,'hide');a.show(note);await a.wait(1000);
    a.frame(null);await a.wait(1300);await a.moveTo(243,782,900);await a.click();const b=a.crop(99,756,288,52);a.press(b);await a.wait(600);a.mark(1);a.cur.style.opacity=0;
-   await a.swap('07');a.mask(479,280,835,227,'#f8f8f8');a.mask(459,543,875,233,'#ffffff');a.frame([455,215,479,300],0);await a.wait(500);
-   const C=[];const X=[479,761,1044],F=[[455,215,479,300],[640,215,479,300],[850,215,479,300]];
+   await a.swap('07');a.mask(479,280,835,227,'#f8f8f8');a.mask(459,543,875,233,'#ffffff');a.frame([374,215,479,300],0);await a.wait(500);
+   const C=[];const X=[479,761,1044],F=[[374,215,479,300],[656,215,479,300],[939,215,479,300]];
    for(let i=0;i<3;i++){if(i)a.frame(F[i],900);await a.wait(i?700:0);const c=a.crop(X[i],280,270,227,null,'hide');a.show(c);C.push(c);await a.wait(600);}
    a.frame([433,210,920,576]);await a.wait(1300);a.mark(2);a.place(1250,520);await a.moveTo(614,380,900);await a.click();a.bump(C[0]);a.ring(479,280,270,227);await a.wait(800);
    const sel=a.crop(459,543,875,233,null,'hide');a.show(sel);a.cur.style.opacity=0;}},
@@ -672,7 +676,7 @@ const SCENES={
  // Spoon: a dolly from banner to package as each medium is applied, then the camera rides along with the drag into Figma
  spoon:{start:'09',caption:'매체에 맞춰 적용하고 바로 내보내요',chips:['매체 적용','내보내기','Figma에 넣기'],
   prep(a){a.mask(501,344,329,185,'#f5f5f5');a.mask(918,322,110,228,'#ffffff',14);a.mask(1124,382,138,136,'#16161a');},
-  async run(a){a.frame([465,270,607,380]);await a.wait(1400);a.mark(0);a.place(780,640);
+  async run(a){a.frame([473,262,620,388]);await a.wait(1400);a.mark(0);a.place(780,640);
    const R=[[[479,280,373,352],[501,344,329,185],[665,440]],[[864,280,219,352],[918,322,110,228],[973,440]],[[1095,280,219,352],[1124,382,138,136],[1200,450]]];
    for(let i=0;i<3;i++){const [card,g,p]=R[i];if(i===1){a.frame([760,270,607,380],1100);}await a.moveTo(p[0],p[1],800);await a.click();a.ring(...card);const c=a.crop(...g,null,'hide');a.show(c);await a.wait(650);}
    await a.wait(400);a.mark(1);a.frame(null);await a.wait(1300);await a.moveTo(243,782,900);await a.click();const b=a.crop(99,756,288,52);a.press(b);await a.wait(700);a.mark(2);a.cur.style.opacity=0;
@@ -691,7 +695,7 @@ function homeScroll(sc){
   kids.forEach(d=>{const y=parseFloat(d.style.top);d.style.top=(y-130+(y>=555?55:0))+'px';box.appendChild(d);});
   const c=document.createElement('div');c.className='wscard tap a';c.style.top=(527-130)+'px';c.style.transitionDelay='60ms';
   c.innerHTML=`<div class="wt"><img src="${WEB['01']}" alt=""></div><b>Web Workspace</b><small>웹에서 진행 중인 작업 3개</small><i>열기</i>`;box.appendChild(c);
-  const pad=document.createElement('div');pad.className='e';pad.style.cssText=`left:0;top:${795-130+24}px;width:1px;height:1px`;box.appendChild(pad);
+  const pad=document.createElement('div');pad.className='e';pad.style.cssText=`left:0;top:${795-130+40}px;width:1px;height:1px`;box.appendChild(pad);
   tapOn(c,()=>press(c,()=>go('web')));
 }
 // swap an old raster for a latest-graphic image, fitted without distortion
@@ -723,7 +727,7 @@ const SETUP={
  obw3old(sc){webStep(sc,[{w:'09',r:[440,190,925,380],c:'매체별 활용'},{w:'10',r:[845,60,340,600],c:'Figma로 내보내기'},{w:'11',r:[90,420,575,260],c:'라이브러리'}],'웹 배너, 앱 화면, 패키지로 활용해요');},
  obw4(sc){onboarding(sc,'obw4');const bs=obBase(sc);
    const rows=[[REF.img,'레퍼런스 수집','일상에서 찍은 이미지의 요소를 골라요','모바일'],[WEB['04'],'웹으로 전달','진행 중인 웹 작업에 바로 보내요','웹'],[IMG.glassThumb,'결과 확인','웹에서 만든 그래픽을 모바일에서 확인해요','모바일']];
-   const els=rows.map((r,i)=>{const d=document.createElement('div');d.className='flow';d.style.top=(240+i*108)+'px';d.innerHTML=`<div class="th"><img src="${r[0]}" alt=""${i===1?' class="webth"':''}></div><div class="tx"><div class="tr"><b>${esc(r[1])}</b><span class="st">${esc(r[3])}</span></div><small>${esc(r[2])}</small></div>`;d.classList.add('a','obA');d.style.transitionDelay=obNext(sc)+'ms';sc.appendChild(d);return d;});
+   const els=rows.map((r,i)=>{const d=document.createElement('div');d.className='flow';d.style.top=(240+i*108)+'px';const k=64/430;d.innerHTML=`<div class="th">${i===1?`<div style="width:64px;height:64px;background:#f4f4f5 url(${r[0]}) -${470*k}px -${230*k}px/${1440*k}px ${900*k}px no-repeat"></div>`:`<img src="${r[0]}" alt="">`}</div><div class="tx"><div class="tr"><b>${esc(r[1])}</b><span class="st">${esc(r[3])}</span></div><small>${esc(r[2])}</small></div>`;d.classList.add('a','obA');d.style.transitionDelay=obNext(sc)+'ms';sc.appendChild(d);return d;});
    const cap=document.createElement('div');cap.className='wcap';cap.style.cssText='left:20px;top:578px;width:350px';cap.textContent='웹과 모바일이 하나의 작업으로 이어져요';cap.classList.add('a','obA');const cdl=obNext(sc);cap.style.transitionDelay=cdl+'ms';sc.appendChild(cap);
    els.forEach((d,i)=>pwait(sc,cdl+700+i*1500,()=>{els.forEach((e,j)=>{e.classList.toggle('on',j===i);e.classList.toggle('done',j<i);});}));
    pwait(sc,cdl+700+3*1500,()=>els.forEach(e=>{e.classList.remove('on');e.classList.add('done');}));},
@@ -760,7 +764,7 @@ const SETUP={
  web(sc){
   const add=(d,tier)=>{d.classList.add('a');d.style.transitionDelay=(tier*60)+'ms';sc.appendChild(d);return d;};
   const b=browser(sc,20,197,'01');add(b.card,1);
-  const TAB=[{n:'진행 중인 작업',img:'01',r:[445,200,906,567],d:'웹 홈에서 지금 진행 중인 작업과 단계를 확인해요.'},{n:'Fork',img:'02',r:[433,205,926,580],d:'대표 그래픽을 등록하고 브랜드 기준을 저장해요.'},{n:'Knife',img:'08',r:[433,210,920,576],d:'바꿀 요소만 골라 수정하고 전후를 비교해요.'},{n:'Spoon',img:'09',r:[433,210,920,576],d:'매체에 맞게 적용하고 Figma로 내보내요.'}];
+  const TAB=[{n:'진행 중인 작업',img:'01',r:[433,205,926,580],d:'웹 홈에서 지금 진행 중인 작업과 단계를 확인해요.'},{n:'Fork',img:'02',r:[433,205,926,580],d:'대표 그래픽을 등록하고 브랜드 기준을 저장해요.'},{n:'Knife',img:'08',r:[433,210,920,576],d:'바꿀 요소만 골라 수정하고 전후를 비교해요.'},{n:'Spoon',img:'09',r:[433,210,920,576],d:'매체에 맞게 적용하고 Figma로 내보내요.'}];
   const tabs=document.createElement('div');tabs.className='wtabs';tabs.style.top='456px';tabs.innerHTML=TAB.map((x,i)=>`<span class="${i?'':'on'}">${esc(x.n)}</span>`).join('');add(tabs,1);
   const desc=document.createElement('div');desc.className='wdesc';desc.style.top='496px';desc.textContent=TAB[0].d;add(desc,1);
   const sec=document.createElement('div');sec.className='wsec';sec.style.top='532px';sec.textContent='웹에서 진행 중인 작업';add(sec,1);
@@ -792,7 +796,7 @@ const SETUP={
    const sent=q(sc,'Card/보낸 이미지');const recv=q(sc,'Card/받은 작업');
    setText(sent.querySelectorAll('.x')[1],REF.file);sent.querySelectorAll('[data-n="Mobile / Chip"]').forEach(c=>c.remove());dchips(sent,92,66,(S.els.length?S.els:[0]).map(i=>REF.els[i].n));
    const j=S.job<0?0:S.job;setText(recv.querySelectorAll('.x')[1],JOBS[j].name);const th=recv.querySelector('.e.r');
-   if(th&&!JOBS[j].thumb){const b=document.createElement('div');b.className='e';b.style.cssText=th.style.cssText+';background:#eaebec;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:600;color:#5a5c63';b.textContent='APP';th.replaceWith(b);}
+   if(th){th.src=JOBS[j].thumb;th.style.objectFit='cover';th.style.borderRadius='10px';th.style.left='16px';}
    recv.querySelectorAll('[data-n="Mobile / Chip"]').forEach(c=>c.remove());dchips(recv,92,66,[['04 Knife','03 요청'][j],'참고 이미지 1장'],i=>i===0);
    const nt=q(sc,'Card/다음');if(nt)setText(nt.querySelector('.x'),'웹에서 이 작업을 열면 참고 이미지가 함께 보여요.');
    const b=bottomBtns(sc);btn(sc,0,()=>{S.els=[];go('ref');},b);btn(sc,1,()=>{hist=[];go('home');},b);},
@@ -874,7 +878,6 @@ const SETUP={
 };
 document.getElementById('restart').onclick=()=>{hist=[];paused=false;Object.assign(S,{els:[],refSent:false,refJob:-1,job:-1,purpose:-1,cand:-1,edit:-1,media:[],done:false,date:null,snap:null,view:null});go('splash');};
 document.getElementById('back').onclick=back;
-document.getElementById('hsbtn').onclick=e=>{showHs=!showHs;e.currentTarget.style.background=showHs?'var(--ink)':'';e.currentTarget.style.color=showHs?'var(--panel)':'';phone.querySelectorAll('.scr').forEach(s=>s.classList.toggle('showhs',showHs));};
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='Backspace'||e.key==='Escape'){e.preventDefault();back();}});
 let sx=null,sy=0;phone.addEventListener('touchstart',e=>{const t=e.touches[0];const r=phone.getBoundingClientRect();sx=(t.clientX-r.left)/r.width<0.07?t.clientX:null;sy=t.clientY;},{passive:true});
 phone.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0];if(t.clientX-sx>60&&Math.abs(t.clientY-sy)<80)back();sx=null;});
@@ -925,7 +928,10 @@ map.addEventListener('click',e=>{const b=e.target.closest('button[data-k^="intro
 addEventListener('keydown',e=>{if(!wrap.classList.contains('introon'))return;if(e.key==='ArrowRight'){e.stopImmediatePropagation();intro.querySelector('#inext').click();}if(e.key==='ArrowLeft'){e.stopImmediatePropagation();e.preventDefault();if(istep>0){istep--;renderIntro();}}},true);
 
 window.__S=S;window.__go=go;window.__intro=openIntro;
-const start=(location.hash||'').slice(1);go(TREE[start]&&start!=='sheet'&&TITLES[start]?start:'splash');
+const start=(location.hash||'').slice(1);const first=TREE[start]&&start!=='sheet'&&TITLES[start]?start:'splash';
+phone.style.background=first==='splash'?'#ff4242':'#fff';
+const KEEP=[...new Set([...Object.values(R),...Object.values(WEB)])].map(src=>{const i=new Image();i.src=src;return i;});
+Promise.race([Promise.all(KEEP.map(i=>i.decode?i.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,900))]).then(()=>{go(first);requestAnimationFrame(()=>{phone.style.background='';});});
 }
 </script>
 
